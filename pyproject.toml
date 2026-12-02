@@ -57,7 +57,7 @@ dev = [
     "pytest-cov",
     "black",
     "ruff", 
-    "mypy",
+    "ty>=1.0.0",
     "pre-commit",
     "twine",
     "build",
@@ -91,15 +91,20 @@ line-length = 88
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "B", "UP"]
-ignore = ["E501"]  # Line too long
+select = ["E", "W", "F", "I", "B", "UP", "ANN"]
+# E501: line too long. ANN401: explicit Any is allowed (raw API JSON).
+ignore = ["E501", "ANN401"]
 
-[tool.mypy]
-python_version = "3.14"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-strict_optional = true
+[tool.ruff.lint.per-file-ignores]
+# Counterpart of mypy's disallow_untyped_defs, which only covered src.
+"tests/**" = ["ANN"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.rules]
+# Counterpart of mypy's warn_return_any: flag Any leaking out of a typed return.
+unsound-return = "warn"
 
 # Static versioning - version is set in [project] section above
 

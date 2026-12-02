@@ -38,7 +38,7 @@ class LightcastAuth:
         monotonic: Callable[[], float] = time.monotonic,
         credential_resolver: Callable[[], Awaitable[LightcastCredentials]]
         | None = None,
-    ):
+    ) -> None:
         self._config = config
         self._client_factory = client_factory or (
             lambda: httpx.AsyncClient(timeout=self.config.timeout)
