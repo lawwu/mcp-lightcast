@@ -5,7 +5,7 @@ import hashlib
 import hmac
 import json
 import secrets
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -139,7 +139,7 @@ _request_credentials: ContextVar[_RequestCredentials | None] = ContextVar(
 
 
 @contextmanager
-def credential_provider_context(provider: CredentialProvider) -> Iterator[None]:
+def credential_provider_context(provider: CredentialProvider) -> Generator[None]:
     """Bind a provider for one operation, including all of its child API calls."""
     token = _request_credentials.set(_RequestCredentials(provider))
     try:

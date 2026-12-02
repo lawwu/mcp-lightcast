@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -29,7 +29,7 @@ class APIError(ToolError):
 
     def __init__(
         self, message: str, status_code: int | None = None, response_data: Any = None
-    ):
+    ) -> None:
         self.status_code = status_code
         self.response_data = response_data
         super().__init__(message)
@@ -119,7 +119,7 @@ class RequestRuntime:
         return await self._auth.get_access_token()
 
     @contextmanager
-    def context(self) -> Iterator[None]:
+    def context(self) -> Generator[None]:
         """Select this runtime for an operation and its asynchronous child tasks."""
         token = _request_runtime.set(self)
         try:
@@ -215,6 +215,7 @@ class BaseLightcastClient:
     def _retry_delay(self, response: httpx.Response, attempt: int) -> float | None:
         raw = response.headers.get("Retry-After")
         if raw:
+            delay: float
             try:
                 delay = float(raw)
             except ValueError:
@@ -226,7 +227,7 @@ class BaseLightcastClient:
                     return None
             return max(0, delay) if delay <= 5 else None
         # A 429 without Retry-After may be a monthly/yearly quota.
-        return None if response.status_code == 429 else 0.5 * 2**attempt
+        return None if response.status_code == 429 else 0.5 * 2.0**attempt
 
     async def _request_json(
         self,

@@ -90,8 +90,8 @@ format: ## Format code with black and ruff
 	uv run black src/ tests/ config/
 	uv run ruff format src/ tests/
 
-type-check: ## Run type checking with mypy
-	uv run mypy src/
+type-check: ## Run type checking with ty
+	uv run ty check src --error-on-warning
 
 quality: lint type-check ## Run all code quality checks
 

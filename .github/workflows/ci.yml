@@ -31,7 +31,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run --frozen ruff check src tests
       - run: uv run --frozen ruff format --check src tests
-      - run: uv run --frozen mypy src
+      - run: uv run --frozen ty check src --error-on-warning
       - run: uv run --frozen pytest --cov=src --cov-report=term-missing
       - run: uv build
       - run: uv run --frozen twine check dist/*

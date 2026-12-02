@@ -47,9 +47,10 @@ class ClassificationAPIClient(BaseLightcastClient):
                 raise APIError(
                     "No active Classification releases are available for this account."
                 )
-            self._release = max(
+            latest: str = max(
                 releases, key=lambda r: tuple(int(n) for n in r["release"].split("."))
             )["release"]
+            self._release = latest
         return self._release
 
     async def get_version_metadata(self, version: str = "latest") -> dict[str, Any]:

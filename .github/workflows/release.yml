@@ -78,7 +78,7 @@ jobs:
         uv run ruff format --check src/ tests/
 
     - name: Run type checking
-      run: uv run mypy src/
+      run: uv run ty check src --error-on-warning
 
     - name: Build package
       run: uv build

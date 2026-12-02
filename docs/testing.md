@@ -9,7 +9,7 @@ uv sync --all-groups --frozen
 FASTMCP_MCP_CAMELCASE_COMPAT=false uv run pytest
 uv run ruff check src tests
 uv run ruff format --check src tests
-uv run mypy src
+uv run ty check src
 ```
 
 Tests use synthetic HTTP responses shaped around the current Lightcast contracts. They cover scope isolation, concurrent token refresh, version discovery, retry bounds, MCP input validation, real tool serialization, partial workflow results, Core LMI pagination, structured output schemas, current/legacy protocol connections, and HTTP Origin/Host protection. HTTP health tests check GET/HEAD, cache prevention, rejected writes, and liveness without OAuth or credentials. Unmocked network calls fail during offline tests. Local `.env` credentials are replaced with test values.
