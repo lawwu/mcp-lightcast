@@ -68,3 +68,27 @@
 .callout p { margin: .5rem 0; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1rem; } .hero h1 { font-size: 2.7rem; } .feature-grid { grid-template-columns: 1fr; } .stats strong { font-size: 1.4rem; } }
 @media (prefers-reduced-motion: reduce) { .feature { transition: none; } .feature:hover { transform: none; } }
+
+/* Markdown places both actions inside a paragraph. */
+.hero-actions > p { display: flex; flex-wrap: wrap; gap: .7rem; margin: 0; }
+.tool-guide td a { text-decoration: underline; text-underline-offset: .18em; }
+.tool-guide td a code { color: inherit; }
+@media (max-width: 600px) {
+  .hero h1 { font-size: clamp(2rem, 11vw, 2.7rem); }
+  .hero { padding-top: 0; }
+  .hero-actions { margin: 1rem 0; }
+  .tool-guide .md-typeset__scrollwrap { margin-inline: 0; }
+  .tool-guide .md-typeset__table,
+  .tool-guide table:not([class]),
+  .tool-guide tbody,
+  .tool-guide tr,
+  .tool-guide table:not([class]) td { display: block; width: 100%; border: 0; padding: 0; }
+  .tool-guide thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+  .tool-guide tr { padding: .65rem 0 .4rem; border-top: 1px solid #67867855; }
+  .tool-guide table:not([class]) td { font-size: .76rem; line-height: 1.45; }
+  .tool-guide td:first-child { font-weight: 550; }
+  .tool-guide td a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .tool-guide td a:only-child { width: 100%; justify-content: space-between; }
+  .tool-guide td a::after { content: "→"; margin-inline: .4rem .15rem; font-size: 1rem; }
+  .tool-guide td a code { background: transparent; font-size: .7rem; font-weight: 600; padding: 0; }
+}

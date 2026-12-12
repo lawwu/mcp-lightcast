@@ -14,7 +14,7 @@ hide:
 
 <div class="hero-actions" markdown>
 [Get connected →](getting-started.md){ .md-button .md-button--primary }
-[Explore the tools](reference/tools.md){ .md-button }
+[Explore the tools](tool-guide.md){ .md-button }
 </div>
 
 Python 3.14+ · Local or HTTP · Open source

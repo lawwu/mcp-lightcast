@@ -109,6 +109,12 @@ MCP callers. It owns client lifetimes and result assembly. Its internal skill
 collection keeps first-seen details, maximum evidence strength, and all sources;
 occupation scores and text-extraction confidence retain their distinct meanings.
 
+Missing data envelopes are errors. A valid empty collection is a successful
+result. Skill inference requires an actual score, including a real zero.
+Direct Python Similarity list helpers retain upstream warnings on `.warnings`.
+Classifier workflows resolve the current account’s active release once for both
+stages. A later operation discovers its own release.
+
 Title-to-occupation skill inference retains successful earlier steps when an
 optional downstream operation fails and marks the result `partial`. A title that
 does not normalize returns `no_match`. Posting analysis and classifier extraction

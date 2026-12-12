@@ -55,7 +55,7 @@ uv run python -m mcp_lightcast.diagnostics --operations --output test-results/li
 uv run python -m mcp_lightcast.diagnostics --core-lmi --output test-results/core-lmi.json
 ```
 
-This consumes your account’s API quotas, including normalization and classifier requests. The report stores tool names, outcomes, version identifiers, and a timestamp. It does not store credentials, tokens, posting bodies, or raw licensed datasets. A nonzero exit means at least one operation failed or returned a partial workflow result.
+This consumes your account’s API quotas, including normalization and classifier requests. The report stores tool names, outcomes, version identifiers, and a timestamp. It does not store credentials, tokens, posting bodies, or raw licensed datasets. A nonzero exit means at least one operation failed or was incomplete. Core LMI diagnostics mark a family with no numeric release as partial because the corresponding data checks could not run.
 
 An operation succeeding verifies that specific request at that time. It is not a complete inventory of account entitlements or a guarantee of unrestricted quotas. See the [dated compatibility review](review.md).
 
