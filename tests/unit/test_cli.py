@@ -74,3 +74,72 @@ def test_headers_reject_stdio_and_local_validation(monkeypatch, args):
     result = CliRunner().invoke(main, args)
     assert result.exit_code != 0
     assert "Header credentials require" in result.output
+
+
+def test_explicit_file_replaces_cwd_defaults_and_respects_process_env(
+    tmp_path, monkeypatch
+):
+    import os
+
+    from mcp_lightcast.settings import get_server_settings
+
+    monkeypatch.chdir(tmp_path)
+    for key in ("LIGHTCAST_OAUTH_URL", "MCP_SERVER_NAME", "FASTMCP_ENV_FILE"):
+        monkeypatch.delenv(key, raising=False)
+    (tmp_path / ".env").write_text(
+        "LIGHTCAST_OAUTH_URL=https://cwd.invalid/token\nMCP_SERVER_NAME=cwd\n"
+    )
+    selected = tmp_path / "selected.env"
+    selected.write_text("LIGHTCAST_CLIENT_ID=ignored\n")
+    monkeypatch.setenv("LIGHTCAST_CLIENT_ID", "override")
+
+    async def token(self, scope=None):
+        assert self.config.client_id == "override"
+        assert self.config.oauth_url == "https://auth.emsicloud.com/connect/token"
+        assert get_server_settings().server_name == "lightcast-mcp-server"
+        assert os.environ["FASTMCP_ENV_FILE"] == str(selected.resolve())
+        return "synthetic"
+
+    monkeypatch.setattr(LightcastAuth, "get_access_token", token)
+    result = CliRunner().invoke(
+        main, ["--env-file", str(selected), "--validate-config"]
+    )
+    assert result.exit_code == 0, result.exception
+    assert "FASTMCP_ENV_FILE" not in os.environ
+    assert get_server_settings().server_name == "cwd"
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "LIGHTCAST_API_SCOPES",
+        "LIGHTCAST_CREDENTIAL_MODE",
+        "LIGHTCAST_REQUESTS_PER_SECOND",
+        "MASK_ERROR_DETAILS",
+    ],
+)
+def test_invalid_configuration_is_short_and_sanitized(monkeypatch, key):
+    monkeypatch.setenv(key, "private-invalid-input")
+    result = CliRunner().invoke(main, ["--validate-config"])
+    assert result.exit_code == 1
+    assert key in result.stderr and "Traceback" not in result.stderr
+    assert "private-invalid-input" not in result.stderr
+
+
+def test_quiet_stdio_subprocess_has_no_startup_logs(tmp_path):
+    import subprocess
+    import sys
+
+    env = tmp_path / "selected.env"
+    env.write_text("LIGHTCAST_CLIENT_ID=test\nLIGHTCAST_CLIENT_SECRET=synthetic\n")
+    result = subprocess.run(
+        [sys.executable, "-m", "mcp_lightcast", "--env-file", str(env), "--quiet"],
+        cwd=tmp_path,
+        input="",
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=True,
+    )
+    assert result.stdout == ""
+    assert "Starting MCP server" not in result.stderr

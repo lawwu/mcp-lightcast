@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse
 
 from .apis.base import RequestRuntime, get_request_runtime
 from .auth.credentials import CredentialMiddleware, CredentialProvider
-from .settings import ServerConfig
+from .settings import get_server_settings
 from .tools.classification_tools import register_classification_tools
 from .tools.core_lmi_tools import register_core_lmi_tools
 from .tools.job_postings_tools import register_job_postings_tools
@@ -28,7 +28,7 @@ def create_server(
     runtime: RequestRuntime | None = None,
 ) -> FastMCP:
     """Build a server with optional credential resolution and shared request ownership."""
-    server_config = ServerConfig()
+    server_config = get_server_settings()
     mcp = FastMCP(
         name=server_config.server_name,
         auth=auth,

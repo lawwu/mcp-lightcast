@@ -1,6 +1,10 @@
 """Packaged, lazy configuration shared by the CLI and API clients."""
 
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
@@ -48,6 +52,24 @@ class ServerConfig(BaseSettings):
     mask_error_details: bool = Field(default=True, alias="MASK_ERROR_DETAILS")
 
 
+_env_file = ContextVar("lightcast_env_file", default=Path(".env"))
+
+
+@contextmanager
+def selected_env_file(path: Path) -> Generator[None]:
+    """Scope the CLI's file selection to this invocation, including startup errors."""
+    with _env_file.set(path):
+        get_settings.cache_clear()
+        try:
+            yield
+        finally:
+            get_settings.cache_clear()
+
+
 @lru_cache
 def get_settings() -> LightcastConfig:
-    return LightcastConfig()
+    return LightcastConfig(_env_file=_env_file.get())
+
+
+def get_server_settings() -> ServerConfig:
+    return ServerConfig(_env_file=_env_file.get())
