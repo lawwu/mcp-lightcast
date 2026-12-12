@@ -3,6 +3,7 @@
 import json
 
 import httpx
+import jsonschema
 import pytest
 
 from mcp_lightcast import workflows
@@ -263,6 +264,9 @@ async def test_optional_type_filter_preserves_existing_failure_policy(
     assert result["workflow_metadata"]["status"] == (
         "partial" if failure else "complete"
     )
+    assert result["workflow_metadata"]["skill_type_filter"] == (
+        "unavailable" if failure else "applied"
+    )
 
 
 async def test_inference_reports_no_occupation_match(api_mock):
@@ -329,5 +333,86 @@ async def test_mcp_adapter_preserves_direct_workflow_results(api_mock, name, arg
     api_mock.add_callback(respond, is_reusable=True)
     expected = await getattr(workflows, name)(**arguments)
     async with Client(create_server()) as client:
+        tool = next(t for t in await client.list_tools() if t.name == name)
         actual = await client.call_tool(name, arguments)
+    assert tool.output_schema["properties"]
+    jsonschema.validate(actual.structured_content, tool.output_schema)
     assert actual.structured_content == expected
+
+
+@pytest.mark.parametrize(
+    "response", [{}, {"data": None}, {"data": [{"skill": {"id": "S1"}}]}]
+)
+async def test_missing_required_extraction_is_an_error(api_mock, response):
+    add_title(api_mock)
+    api_mock.add_response(json=response)
+    with pytest.raises(APIError, match="response data"):
+        await workflows.analyze_job_posting_skills("Developer", "SQL")
+    assert len(api_mock.get_requests()) == 2
+
+
+async def test_empty_extraction_preserves_warnings_from_all_stages(api_mock):
+    api_mock.add_response(json={"data": {}, "warnings": ["title"]})
+    api_mock.add_response(json={"data": [], "warning": "first"})
+    api_mock.add_response(json={"data": [], "warnings": ["second"]})
+    result = await workflows.analyze_job_posting_skills("Developer", "SQL")
+    assert result["combined_skills"] == []
+    assert result["warnings"] == ["title", "first", "second"]
+
+
+async def test_no_match_preserves_warnings_but_missing_envelope_fails(api_mock):
+    api_mock.add_response(json={"data": {}, "warnings": ["low confidence"]})
+    api_mock.add_response(json={})
+    result = await workflows.normalize_title_and_get_skills("Developer")
+    assert result["workflow_metadata"]["warnings"] == ["low confidence"]
+    with pytest.raises(APIError):
+        await workflows.normalize_title_and_get_skills("Developer")
+
+
+async def test_missing_score_is_partial_and_real_zero_survives(api_mock):
+    from fastmcp import Client
+
+    from mcp_lightcast.server import mcp
+
+    add_title(api_mock)
+    add_occupations(api_mock, ["A", "B"])
+    api_mock.add_response(json={"data": [{"id": "S", "name": "SQL", "score": 0}]})
+    api_mock.add_response(json={"data": [{"id": "Other", "name": "private-body"}]})
+    async with Client(mcp) as client:
+        name = "normalize_title_and_get_skills"
+        tool = next(t for t in await client.list_tools() if t.name == name)
+        result = await client.call_tool(
+            name, {"raw_title": "Developer", "classification_version": "2026.11"}
+        )
+    data = result.structured_content
+    jsonschema.validate(data, tool.output_schema)
+    assert data["workflow_metadata"]["status"] == "partial"
+    assert data["workflow_metadata"]["errors"]
+    assert "private-body" not in str(data)
+    assert data["skills"] == [
+        {"id": "S", "name": "SQL", "score": 0, "source_occupations": ["A"]}
+    ]
+
+
+async def test_multi_type_filter_uses_pinned_skills_release(api_mock):
+    add_title(api_mock)
+    add_occupations(api_mock, ["A"])
+    api_mock.add_response(json={"data": [{"id": "S", "score": 0.9}]})
+    api_mock.add_response(
+        json={
+            "data": [
+                {"id": "S", "name": "SQL", "type": {"id": "ST1", "name": "Specialized"}}
+            ],
+            "warnings": ["type warning"],
+        }
+    )
+    result = await workflows.normalize_title_and_get_skills(
+        "Developer",
+        classification_version="2026.11",
+        skills_version="10.1",
+        skill_type="ST2, ST1",
+    )
+    assert [item["id"] for item in result["skills"]] == ["S"]
+    assert result["workflow_metadata"]["skill_type_filter"] == "applied"
+    assert result["workflow_metadata"]["warnings"] == ["type warning"]
+    assert api_mock.get_requests()[-1].url.path == "/skills/versions/10.1/skills"

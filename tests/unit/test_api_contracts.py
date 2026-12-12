@@ -49,7 +49,6 @@ async def test_classifier_selects_numeric_latest_active_release(api_mock):
     )
     api_mock.add_response(json={"data": ["skills", "titles"]})
     async with ClassificationAPIClient() as c:
-        assert await c.resolve_release() == "2026.11"
         assert await c.get_version_metadata() == {"data": ["skills", "titles"]}
     assert api_mock.get_requests()[1].url.path == "/classifications/2026.11"
 
@@ -133,3 +132,42 @@ async def test_postings_require_timeframe_before_network():
     async with JobPostingsAPIClient() as c:
         with pytest.raises(ValidationError):
             await c.get_postings_summary({"city_name": ["Seattle, WA"]})
+
+
+async def test_mapping_discovery_application_and_posting_details(api_mock):
+    api_mock.add_response(json={"data": [{"name": "titles-lot"}]})
+    api_mock.add_response(json={"data": []})
+    api_mock.add_response(json={"data": {"id": "P1"}})
+    async with (
+        ClassificationAPIClient() as classifier,
+        JobPostingsAPIClient() as postings,
+    ):
+        mappings = await classifier.get_available_mappings()
+        await classifier.map_concepts(mappings[0]["name"], ["T1"])
+        await postings.get_posting_details("P1")
+    requests = api_mock.get_requests()
+    assert [(r.method, r.url.path) for r in requests] == [
+        ("GET", "/mappings"),
+        ("POST", "/mappings/titles-lot"),
+        ("GET", "/jpa/postings/P1"),
+    ]
+    assert json.loads(requests[1].content) == {"ids": ["T1"]}
+
+
+async def test_similarity_list_helpers_keep_warnings(api_mock):
+    api_mock.add_response(json={"data": [], "warning": "Insufficient evidence"})
+    async with SimilarityAPIClient() as client:
+        matches = await client.find_similar_occupations_soc("15-1252")
+    assert matches == []
+    assert matches.warnings == ["Insufficient evidence"]
+
+
+@pytest.mark.parametrize(
+    ("start", "end"), [("2024-02-29", "2024-02"), ("2026-12", "2026-12")]
+)
+async def test_valid_posting_dates_keep_original_precision(api_mock, start, end):
+    api_mock.add_response(json={"data": {}})
+    filters = {"when": {"start": start, "end": end}}
+    async with JobPostingsAPIClient() as client:
+        await client.get_postings_summary(filters)
+    assert json.loads(api_mock.get_request().content)["filter"] == filters

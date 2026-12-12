@@ -240,7 +240,12 @@ async def test_lookahead_pagination_handles_ignored_upstream_offset(api_mock):
     async with CoreLmiAPIClient() as c:
         first = await c.query(
             "example",
-            CoreLmiQuery(metrics=[{"name": "Jobs"}], constraints=[], limit=1),
+            CoreLmiQuery(
+                metrics=[{"name": "Jobs"}],
+                constraints=[],
+                sortBy=[{"name": "Jobs"}],
+                limit=1,
+            ),
             "base",
         )
         last = await c.query(
@@ -301,3 +306,35 @@ async def test_core_rate_spacing_is_shared_between_clients(
         await first.list_datasets()
         await second.list_datasets()
     assert clock.delays == [0, 1]
+
+
+async def test_follow_next_page_uses_remaining_window(api_mock):
+    for count in (4801, 5001):
+        api_mock.add_response(json=native_result(list(range(count)), total=count))
+    query = {
+        "metrics": [{"name": "Jobs"}],
+        "constraints": [],
+        "sortBy": [{"name": "Jobs"}],
+        "offset": 4500,
+        "limit": 300,
+    }
+    async with CoreLmiAPIClient() as client:
+        first = await client.query(
+            "example", CoreLmiQuery.model_validate(query), "base"
+        )
+        page = first.pagination
+        assert (page.next_offset, page.next_limit) == (4800, 200)
+        query.update(offset=page.next_offset, limit=page.next_limit)
+        last = await client.query("example", CoreLmiQuery.model_validate(query), "base")
+    assert last.data[0].rows == list(range(4800, 5000))
+    assert last.pagination.has_more and not last.pagination.requires_sort
+    assert last.pagination.next_offset is last.pagination.next_limit is None
+
+
+async def test_unsorted_page_requests_restart_with_sort(api_mock):
+    api_mock.add_response(json=native_result([1, 2], total=2))
+    query = CoreLmiQuery(metrics=[{"name": "Jobs"}], constraints=[], limit=1)
+    async with CoreLmiAPIClient() as client:
+        page = (await client.query("example", query, "base")).pagination
+    assert page.has_more and page.requires_sort
+    assert page.next_offset is page.next_limit is None
