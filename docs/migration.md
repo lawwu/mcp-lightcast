@@ -1,12 +1,25 @@
-# Migrating from 0.2 to 0.3
+# Migration guide
+
+## Upgrading from 0.4 to 0.5.0
+
+All 37 tool names remain available. Refresh the tool catalog if your MCP client
+caches schemas. Python 3.14 or newer is still required.
+
+- **Configuration.** If you use `--env-file`, put all required file-based Lightcast and server settings in that file. The CLI reads the working directory's `.env` only when you omit the flag. Process environment variables still take precedence.
+- **Credentials.** In header mode, direct Python authentication requires request credentials. Applications that intentionally use a configured account should select environment mode.
+- **Workflow results.** Check `workflow_metadata.status` before using inferred skills. When `skill_type_filter` is `unavailable`, the returned skills are unfiltered. Pass comma-separated type IDs to `skill_type` and optionally pin `skills_version` for the lookup. Malformed required data raises an error. Optional failures can produce partial results.
+- **Core LMI.** Use both `pagination.next_offset` and `pagination.next_limit` for the next request. If `pagination.requires_sort` is true, restart at offset zero with a stable `sortBy`. See [Core LMI](core-lmi.md) for the 5,000-row window.
+- **Docker.** Change a pinned `0.4` image tag to `0.5.0` for this release or `0.5` to follow the new minor series.
+
+## Migrating from 0.2 to 0.3
 
 This refresh corrects several public contracts. Review these changes when upgrading existing clients.
 
-## Python requirement
+### Python requirement
 
 The minimum Python version is now **3.14**. Python 3.12 and 3.13 are no longer supported. Upgrade the interpreter used by your MCP client or install Python 3.14 with `uv python install 3.14`, then recreate the project environment with `uv sync --python 3.14 --all-groups --frozen`. CI covers 3.14 and 3.15; Docker, documentation, and release builds use 3.14.
 
-## API and client changes
+### API and client changes
 
 | Before | Now |
 | --- | --- |
@@ -29,7 +42,7 @@ The experimental `unified_skills` helper now delegates to the supported workflow
 
 Update clients to read `workflow_metadata.status` and preserve upstream `warnings`. A partial result is useful, but it does not mean every requested stage succeeded.
 
-## Core LMI and current MCP clients
+### Core LMI and current MCP clients
 
 Version 0.3.0 adds five Core LMI tools and upgrades to FastMCP 4 / MCP SDK 2. The 2026-07-28 protocol and legacy 2025-11-25 clients are both tested. Python code consuming SDK objects should use snake_case attributes; the generated documentation now uses `mcp.list_tools()`.
 
