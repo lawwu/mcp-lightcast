@@ -10,6 +10,8 @@ from typing import Any
 
 from fastmcp import Client
 
+from .apis.base import APIError
+from .apis.classification import latest_active_release
 from .server import mcp
 
 
@@ -44,7 +46,21 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
         skills_meta = await check("get_skills_metadata")
         titles_meta = await check("get_titles_metadata")
         releases = await check("list_classification_releases")
-        await check("get_classification_metadata")
+        release = None
+        if releases is not None:
+            try:
+                release = latest_active_release(releases, datetime.now(UTC))
+            except APIError:
+                results.append(
+                    {
+                        "tool": "get_classification_metadata",
+                        "status": "failed",
+                        "error_type": "InvalidReleaseCatalog",
+                    }
+                )
+                print("get_classification_metadata: no active release", flush=True)
+            else:
+                await check("get_classification_metadata", {"version": release})
         for tool in (
             "get_similarity_metadata",
             "get_benchmark_metadata",
@@ -153,7 +169,7 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
         "versions": {
             "skills": (skills_meta or {}).get("version"),
             "titles": (titles_meta or {}).get("version"),
-            "classification": releases[0]["release"] if releases else None,
+            "classification": release,
         },
         "checks": results,
         "counts": {
@@ -207,7 +223,18 @@ async def run_core_lmi_checks() -> dict[str, Any]:
             releases = await check(
                 f"{family} releases", "get_core_lmi_versions", {"dataset": dataset}
             )
-            if not releases or not releases["latest_numeric"]:
+            if not releases:
+                continue
+            if not releases["latest_numeric"]:
+                checks.append(
+                    {
+                        "check": f"{family} data checks",
+                        "tool": "query_core_lmi",
+                        "status": "partial",
+                        "reason": "no_numeric_release",
+                    }
+                )
+                print(f"{family} data checks: skipped (no numeric release)", flush=True)
                 continue
             versions[dataset] = releases["latest_numeric"]
             metadata[family] = await check(

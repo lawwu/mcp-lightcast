@@ -2,9 +2,9 @@
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, TypeAdapter
+from pydantic import BaseModel, ConfigDict
 
-from .base import BaseLightcastClient, segment
+from .base import APIError, BaseLightcastClient, ResultList, response_data, segment
 
 
 class TitleSearchResult(BaseModel):
@@ -66,7 +66,7 @@ class TitlesAPIClient(BaseLightcastClient):
         response = await self.get(
             f"versions/{segment(version)}/titles", params=params, version=version
         )
-        return [TitleSearchResult(**item) for item in response.get("data", [])]
+        return ResultList(response, list[TitleSearchResult])
 
     async def get_title_by_id(
         self, title_id: str, version: str = "latest"
@@ -75,7 +75,7 @@ class TitlesAPIClient(BaseLightcastClient):
         response = await self.get(
             f"versions/{segment(version)}/titles/{segment(title_id)}", version=version
         )
-        return TitleDetail(**response.get("data", {}))
+        return response_data(response, TitleDetail)
 
     async def normalize_title(
         self, raw_title: str, version: str = "latest"
@@ -86,24 +86,34 @@ class TitlesAPIClient(BaseLightcastClient):
             data={"term": raw_title},
             version=version,
         )
+        data = response_data(response, dict[str, Any])
+        title = data.get("title")
+        if data and "title" not in data:
+            raise APIError("Lightcast returned invalid title normalization data.")
+        if title is not None and (
+            not isinstance(title, dict)
+            or not isinstance(title.get("id"), str)
+            or not title["id"]
+        ):
+            raise APIError("Lightcast returned invalid title normalization data.")
         return response
 
     async def get_titles_metadata(self, version: str = "latest") -> dict[str, Any]:
         """Get metadata about the titles taxonomy."""
         response = await self.get(f"versions/{segment(version)}", version=version)
-        return TypeAdapter(dict[str, Any]).validate_python(response.get("data", {}))
+        return response_data(response, dict[str, Any])
 
     async def get_version_metadata(
         self, version: str = "latest"
     ) -> TitlesVersionMetadata:
         """Get comprehensive metadata about a titles version."""
         response = await self.get(f"versions/{segment(version)}", version=version)
-        return TitlesVersionMetadata(**response.get("data", {}))
+        return response_data(response, TitlesVersionMetadata)
 
     async def get_general_metadata(self) -> TitlesGeneralMetadata:
         """Get general titles taxonomy metadata."""
         response = await self.get("meta")
-        return TitlesGeneralMetadata(**response.get("data", {}))
+        return response_data(response, TitlesGeneralMetadata)
 
     async def bulk_retrieve_titles(
         self, title_ids: list[str], version: str = "latest"
@@ -113,4 +123,4 @@ class TitlesAPIClient(BaseLightcastClient):
         response = await self.post(
             f"versions/{segment(version)}/titles", data=data, version=version
         )
-        return [TitleDetail(**item) for item in response.get("data", [])]
+        return ResultList(response, list[TitleDetail])

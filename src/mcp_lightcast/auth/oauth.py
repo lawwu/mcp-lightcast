@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ..settings import LightcastConfig, get_settings
 from .credentials import (
+    ConfiguredCredentialProvider,
     CredentialError,
-    EnvironmentCredentialProvider,
     LightcastCredentials,
     get_credentials,
 )
@@ -64,12 +64,10 @@ class LightcastAuth:
             try:
                 if self._credential_resolver is not None:
                     credentials = await self._credential_resolver()
-                elif self._config is not None:
-                    credentials = await EnvironmentCredentialProvider(
-                        self._config
-                    ).resolve()
                 else:
-                    credentials = await get_credentials()
+                    credentials = await get_credentials(
+                        ConfiguredCredentialProvider(self.config)
+                    )
             except CredentialError as exc:
                 raise AuthenticationError(str(exc)) from None
         key = (credentials.identity(self.config.oauth_url), scope)

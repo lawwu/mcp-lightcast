@@ -1,6 +1,7 @@
 """Exercise the MCP protocol in-process, not just underlying client methods."""
 
 import json
+from importlib.metadata import version as package_version
 
 import pytest
 from fastmcp import Client
@@ -22,7 +23,7 @@ async def test_catalog_and_resources():
     assert len(tools) == 37
     assert len(resources) == 2
     assert all(t.annotations.read_only_hint for t in tools)
-    assert json.loads(info[0].text)["version"] == "0.4.1"
+    assert json.loads(info[0].text)["version"] == package_version("mcp-lightcast")
 
 
 @pytest.mark.parametrize(

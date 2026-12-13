@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .base import APIError, BaseLightcastClient, segment
 
-Name = Annotated[str, Field(min_length=1)]
+Name = Annotated[str, Field(min_length=1, pattern=r"\S")]
 PageLimit = Annotated[int, Field(ge=1, le=500)]
 Offset = Annotated[int, Field(ge=0)]
 MAX_QUERY_WINDOW = 5000
@@ -151,6 +151,8 @@ class Column(BaseModel):
 class QueryPage(Page):
     fetched: int
     has_more: bool
+    next_limit: int | None
+    requires_sort: bool
     window_limit: int = MAX_QUERY_WINDOW
 
 
@@ -260,14 +262,14 @@ class CoreLmiAPIClient(BaseLightcastClient):
             raise APIError(
                 "Use either search or hierarchy filters (level/aggregation_path), in separate calls."
             )
+        dimension_path = segment(dimension)
+        search_path = segment(search) if search is not None else None
         resolved = await self.resolve_version(dataset, version)
         endpoint = (
-            f"meta/dataset/{segment(dataset)}/{segment(resolved)}/{segment(dimension)}"
+            f"meta/dataset/{segment(dataset)}/{segment(resolved)}/{dimension_path}"
         )
-        if search is not None:
-            items = await self._request_json(
-                "GET", endpoint + f"/search/{segment(search)}"
-            )
+        if search_path is not None:
+            items = await self._request_json("GET", endpoint + f"/search/{search_path}")
         else:
             params = {
                 k: v
@@ -325,6 +327,7 @@ class CoreLmiAPIClient(BaseLightcastClient):
         selected = [{**c, "rows": c["rows"][query.offset : end]} for c in columns]
         count = len(selected[0]["rows"]) if selected else 0
         has_more = fetched > end
+        can_continue = has_more and bool(query.sort_by) and end < MAX_QUERY_WINDOW
         return QueryResult.model_validate(
             {
                 **result,
@@ -337,7 +340,11 @@ class CoreLmiAPIClient(BaseLightcastClient):
                     limit=query.limit,
                     returned=count,
                     total=None,
-                    next_offset=end if has_more and end < MAX_QUERY_WINDOW else None,
+                    next_offset=end if can_continue else None,
+                    next_limit=min(query.limit, MAX_QUERY_WINDOW - end)
+                    if can_continue
+                    else None,
+                    requires_sort=has_more and not query.sort_by,
                     fetched=fetched,
                     has_more=has_more,
                 ),

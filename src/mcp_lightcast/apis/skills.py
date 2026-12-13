@@ -2,9 +2,22 @@
 
 from typing import Any
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
-from .base import BaseLightcastClient, segment
+from .base import (
+    BaseLightcastClient,
+    InvalidArgument,
+    ResultList,
+    response_data,
+    segment,
+)
+
+
+def skill_types(value: str) -> set[str]:
+    types = {part.strip() for part in value.split(",")}
+    if "" in types:
+        raise InvalidArgument("Supply nonempty comma-separated skill types.")
+    return types
 
 
 class SkillType(BaseModel):
@@ -45,6 +58,19 @@ class ExtractedSkill(BaseModel):
     confidence: float
 
 
+class _SkillReference(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    id: str = Field(min_length=1)
+
+
+class SkillMention(BaseModel):
+    """Extraction may return only a skill ID. Preserve optional licensed fields."""
+
+    model_config = ConfigDict(extra="allow")
+    skill: _SkillReference
+    confidence: FiniteFloat = Field(strict=True)
+
+
 class SkillsVersionMetadata(BaseModel):
     """Skills version metadata."""
 
@@ -74,8 +100,8 @@ class SkillsAPIClient(BaseLightcastClient):
         """Search for skills by name and filters."""
         params = {"q": query, "limit": limit}
 
-        if skill_type:
-            params["typeIds"] = skill_type
+        if skill_type is not None:
+            params["typeIds"] = ",".join(sorted(skill_types(skill_type)))
         if category or subcategory:
             raise ValueError(
                 "Skills search does not support category filters. Use Classification taxonomy concepts instead."
@@ -84,7 +110,7 @@ class SkillsAPIClient(BaseLightcastClient):
         response = await self.get(
             f"versions/{segment(version)}/skills", params=params, version=version
         )
-        return [SkillSearchResult(**item) for item in response.get("data", [])]
+        return ResultList(response, list[SkillSearchResult])
 
     async def get_skill_by_id(
         self, skill_id: str, version: str = "latest"
@@ -93,17 +119,13 @@ class SkillsAPIClient(BaseLightcastClient):
         response = await self.get(
             f"versions/{segment(version)}/skills/{segment(skill_id)}", version=version
         )
-        return SkillDetail(**response.get("data", {}))
+        return response_data(response, SkillDetail)
 
     async def get_skills_by_ids(
         self, skill_ids: list[str], version: str = "latest"
-    ) -> list[SkillDetail]:
+    ) -> ResultList[SkillDetail]:
         """Get detailed information about multiple skills."""
-        data = {"ids": skill_ids}
-        response = await self.post(
-            f"versions/{segment(version)}/skills", data=data, version=version
-        )
-        return [SkillDetail(**item) for item in response.get("data", [])]
+        return await self.bulk_retrieve_skills(skill_ids, version)
 
     async def get_related_skills(
         self, skill_id: str, limit: int = 10, version: str = "latest"
@@ -113,7 +135,7 @@ class SkillsAPIClient(BaseLightcastClient):
         response = await self.post(
             f"versions/{segment(version)}/related", data=data, version=version
         )
-        return [SkillSearchResult(**item) for item in response.get("data", [])]
+        return ResultList(response, list[SkillSearchResult])
 
     async def get_related_skills_bulk(
         self, skill_ids: list[str], version: str = "latest"
@@ -123,12 +145,12 @@ class SkillsAPIClient(BaseLightcastClient):
         response = await self.post(
             f"versions/{segment(version)}/related", data=data, version=version
         )
-        return [SkillSearchResult(**item) for item in response.get("data", [])]
+        return ResultList(response, list[SkillSearchResult])
 
     async def get_skills_metadata(self, version: str = "latest") -> dict[str, Any]:
         """Get metadata about the skills taxonomy."""
         response = await self.get(f"versions/{segment(version)}", version=version)
-        return TypeAdapter(dict[str, Any]).validate_python(response.get("data", {}))
+        return response_data(response, dict[str, Any])
 
     async def get_skill_types(
         self, version: str = "latest"
@@ -142,32 +164,32 @@ class SkillsAPIClient(BaseLightcastClient):
 
     async def extract_skills_from_text(
         self, text: str, confidence_threshold: float = 0.5, version: str = "latest"
-    ) -> list[dict[str, Any]]:
+    ) -> ResultList[dict[str, Any]]:
         """Extract skills from a text description."""
         data = {"text": text, "confidenceThreshold": confidence_threshold}
         response = await self.post(
             f"versions/{segment(version)}/extract", data=data, version=version
         )
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            response.get("data", [])
-        )
+        # Validate required evidence, then return the original records intact.
+        response_data(response, list[SkillMention])
+        return ResultList(response, list[dict[str, Any]])
 
     async def get_version_metadata(
         self, version: str = "latest"
     ) -> SkillsVersionMetadata:
         """Get comprehensive metadata about a skills version."""
         response = await self.get(f"versions/{segment(version)}", version=version)
-        return SkillsVersionMetadata(**response.get("data", {}))
+        return response_data(response, SkillsVersionMetadata)
 
     async def bulk_retrieve_skills(
         self, skill_ids: list[str], version: str = "latest"
-    ) -> list[SkillDetail]:
+    ) -> ResultList[SkillDetail]:
         """Retrieve multiple skills by their IDs in a single request."""
         data = {"ids": skill_ids}
         response = await self.post(
             f"versions/{segment(version)}/skills", data=data, version=version
         )
-        return [SkillDetail(**item) for item in response.get("data", [])]
+        return ResultList(response, list[SkillDetail])
 
     async def extract_skills_from_text_simple(
         self, text: str, version: str = "latest"
@@ -176,4 +198,4 @@ class SkillsAPIClient(BaseLightcastClient):
         response = await self.post(
             f"versions/{segment(version)}/extract", data=text, version=version
         )
-        return [ExtractedSkill(**item) for item in response.get("data", [])]
+        return ResultList(response, list[ExtractedSkill])

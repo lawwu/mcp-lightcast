@@ -7,7 +7,7 @@ from fastmcp import FastMCP
 from ..apis.career_pathways import CareerPathwaysAPIClient
 from ..apis.occupation_benchmark import OccupationBenchmarkAPIClient
 from ..apis.similarity import SimilarityAPIClient
-from .types import READ_ONLY, Confidence, Limit, Text
+from .types import READ_ONLY, Confidence, IDs, Limit, Text
 
 
 def register_similarity_tools(mcp: FastMCP) -> None:
@@ -20,7 +20,7 @@ def register_similarity_tools(mcp: FastMCP) -> None:
     @mcp.tool(tags={"similarity"}, annotations=READ_ONLY)
     async def query_similarity(
         model: Text,
-        input: str | list[str],
+        input: Text | IDs,
         limit: Limit = 10,
         min_score: Confidence = 0.5,
         filter_ids: list[str] | None = None,

@@ -2,18 +2,20 @@
 
 import asyncio
 import logging
+import os
 from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
 import click
-from dotenv import load_dotenv
+from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
 
 @click.command()
 @click.option(
     "--env-file",
-    type=click.Path(exists=True, path_type=Path),
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
     help="Path to a .env file.",
 )
 @click.option(
@@ -40,7 +42,9 @@ from dotenv import load_dotenv
     help="Verify credentials with Lightcast, then exit.",
 )
 @click.version_option(version=version("mcp-lightcast"))
+@click.pass_context
 def main(
+    ctx: click.Context,
     env_file: Path | None,
     transport: Literal["stdio", "streamable-http"],
     log_level: str,
@@ -50,14 +54,31 @@ def main(
     validate_config: bool,
 ) -> None:
     """Connect MCP clients to Lightcast's labor-market APIs."""
-    # Load before importing clients or constructing configuration, including in wheels.
-    load_dotenv(env_file or Path.cwd() / ".env", override=False)
-    from .settings import get_settings
+    from .settings import get_server_settings, get_settings, selected_env_file
 
-    get_settings.cache_clear()
-    config = get_settings()
+    # FastMCP also reads a dotenv file at import time. Use the same explicit
+    # source without copying the file's credentials into the process environment.
+    source = (env_file or Path(".env")).resolve()
+    ctx.with_resource(selected_env_file(source))
+    if env_file and "FASTMCP_ENV_FILE" not in os.environ:
+        os.environ["FASTMCP_ENV_FILE"] = str(source)
+        ctx.call_on_close(lambda: os.environ.pop("FASTMCP_ENV_FILE", None))
+    try:
+        config = get_settings()
+        get_server_settings()
+    except SettingsError:
+        raise click.ClickException(
+            "LIGHTCAST_API_SCOPES must be a JSON object mapping API names to scopes."
+        ) from None
+    except ValidationError as exc:
+        error = exc.errors(include_input=False)[0]
+        raise click.ClickException(
+            f"Invalid {error['loc'][0]}. {error['msg']}."
+        ) from None
+
+    effective_level = "CRITICAL" if quiet else log_level
     logging.basicConfig(
-        level=logging.CRITICAL if quiet else getattr(logging, log_level),
+        level=getattr(logging, effective_level),
         format="%(levelname)s %(name)s: %(message)s",
     )
     # HTTP request logging can expose query text; keep it off by default.
@@ -86,9 +107,13 @@ def main(
         return
     from .server import mcp
 
-    kwargs = (
+    kwargs: dict[str, object] = (
         {"host": host, "port": port, "host_origin_protection": True}
         if transport == "streamable-http"
         else {}
     )
-    mcp.run(transport=transport, show_banner=not quiet, **kwargs)
+    if transport == "streamable-http" and quiet:
+        kwargs["uvicorn_config"] = {"access_log": False}
+    mcp.run(
+        transport=transport, show_banner=not quiet, log_level=effective_level, **kwargs
+    )

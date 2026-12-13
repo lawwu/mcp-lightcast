@@ -7,7 +7,8 @@ You need Python **3.14 or later**, [uv](https://docs.astral.sh/uv/getting-starte
 Version **0.4.1 is published on [PyPI](https://pypi.org/project/mcp-lightcast/0.4.1/)**. Run it without a repository checkout:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.4.1 --version
+uvx --python 3.14 \
+  mcp-lightcast@0.4.1 --version
 ```
 
 Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.4.1"`, then use `mcp-lightcast` directly. Existing 0.2 users should read the [migration guide](migration.md) before upgrading.
@@ -24,13 +25,17 @@ Use `LIGHTCAST_OAUTH_SCOPE=lightcast_open_free` if that is the scope assigned to
 ## Check your connection
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.4.1 --env-file .env --validate-config
+uvx --python 3.14 \
+  mcp-lightcast@0.4.1 \
+  --env-file .env --validate-config
 ```
 
 This makes one authentication request using your default scope. It does not prove that your account can use every premium API. For a broader check:
 
 ```bash
-uvx --python 3.14 --from mcp-lightcast==0.4.1 python -m mcp_lightcast.diagnostics
+uvx --python 3.14 \
+  --from mcp-lightcast==0.4.1 \
+  python -m mcp_lightcast.diagnostics
 ```
 
 ## Connect an MCP client
@@ -43,9 +48,12 @@ Use the following configuration in a client that supports local MCP servers. Rep
     "lightcast": {
       "command": "uvx",
       "args": [
-        "--python", "3.14", "mcp-lightcast@0.4.1",
-        "--env-file", "/absolute/path/to/lightcast.env",
-        "--transport", "stdio", "--quiet"
+        "--python", "3.14",
+        "mcp-lightcast@0.4.1",
+        "--env-file",
+        "/path/to/lightcast.env",
+        "--transport", "stdio",
+        "--quiet"
       ]
     }
   }
@@ -63,11 +71,20 @@ The default transport is `stdio`. Startup messages and logging use stderr so std
 
 Your client should call `search_skills`, followed by `get_related_skills` with the returned ID. This keeps identifiers grounded in real results.
 
+## Troubleshoot the first connection
+
+- **The terminal appears idle.** A stdio server waits for an MCP client. Let the client start it using the configuration above. Run `--validate-config` separately to check the default scope.
+- **Authentication fails.** Check the file path and any existing environment overrides. Use the OAuth scope assigned to your account.
+- **Only some tools work.** A successful default-scope check does not verify premium access. Check the affected family in the [scope table](configuration.md#api-scopes) and confirm your subscription.
+- **A request hits a quota.** Follow the retry delay when available. If the reset time is unknown, check quota availability before sending more requests.
+
 ## Prefer HTTP?
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.4.1 --env-file .env \
-  --transport streamable-http --host 127.0.0.1 --port 3000
+uvx --python 3.14 \
+  mcp-lightcast@0.4.1 --env-file .env \
+  --transport streamable-http \
+  --host 127.0.0.1 --port 3000
 ```
 
 Connect to `http://127.0.0.1:3000/mcp`. This server uses Lightcast OAuth for outbound requests; it does not add authentication for inbound MCP clients. Keep it on localhost or place it behind an authenticated gateway.
@@ -79,7 +96,9 @@ Since version 0.4.0, the server also supports optional caller-supplied HTTP cred
 The published container includes Python and starts with stdio:
 
 ```bash
-docker run --rm -i --platform linux/amd64 --env-file .env \
+docker run --rm -i \
+  --platform linux/amd64 \
+  --env-file .env \
   ghcr.io/lawwu/mcp-lightcast:0.4.1
 ```
 
@@ -92,8 +111,9 @@ For development, clone the repository and install the locked dependencies:
 ```bash
 git clone https://github.com/lawwu/mcp-lightcast.git
 cd mcp-lightcast
-uv sync --python 3.14 --all-groups --frozen
+uv sync --python 3.14 \
+  --all-groups --frozen
 cp .env.example .env
-# Add your credentials to .env before calling the API.
+# Set credentials in .env
 uv run mcp-lightcast --transport stdio
 ```

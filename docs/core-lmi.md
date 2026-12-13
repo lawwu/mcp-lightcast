@@ -152,10 +152,11 @@ Queries return at most **500 rows per page** (100 by default), with at most 20 m
 Live testing found that the upstream service ignored `offset` and reported `totalRows` for the limited response. To prevent duplicate pages, the wrapper requests a prefix of `offset + limit + 1` rows, sets the upstream offset to zero, and slices the requested page locally. The extra row detects whether more results exist. Later pages re-fetch the prefix and therefore cost more work than the first page.
 
 - Keep the dataset, release, filters, and `sortBy` identical between pages. Use enough sorting dimensions to disambiguate rows.
-- Set `query.offset` to `pagination.next_offset`; nonzero offsets require `sortBy`.
+- When `pagination.next_offset` is present, send it as `query.offset` and use `pagination.next_limit` as `query.limit`. A 300-row page starting at 4,500 leads to a final page of at most 200 rows at 4,800.
+- When `pagination.requires_sort` is true, restart at offset zero with a stable `sortBy` before paging. Changing order partway through can omit or repeat rows.
 - `pagination.returned` is the delivered row count; `fetched` includes the prefix and lookahead.
 - `totalRows` is preserved as upstream metadata. `pagination.total` is null because it is not an authoritative count of all matching rows.
-- If `has_more` is true but `next_offset` is null, the 5,000-row window is exhausted. Narrow the query.
+- If `has_more` is true, `requires_sort` is false and `next_offset` is null, the 5,000-row window is exhausted. Narrow the query.
 - Metadata pagination happens locally too; hierarchy filters reduce the upstream metadata response.
 
 ## Known service limitation

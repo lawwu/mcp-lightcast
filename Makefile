@@ -19,7 +19,7 @@ install-dev: ## Install all dependencies including dev dependencies
 dev-server: ## Run development server with debug logging
 	uv run mcp-lightcast --log-level DEBUG
 
-run: ## Run the MCP server with default settings (streamable-http)
+run: ## Run the MCP server with default settings (stdio)
 	uv run mcp-lightcast
 
 run-stdio: ## Run the MCP server with stdio transport
@@ -41,14 +41,14 @@ test-verbose: ## Run tests with verbose output
 test-coverage: ## Run tests with coverage report
 	uv run pytest --cov=src --cov-report=html --cov-report=term
 
-test-mcp: ## Test MCP tools
-	uv run pytest tests/test_mcp_tools_integration.py
+test-mcp: ## Test the MCP server offline
+	uv run pytest tests/integration -m "not proxy"
 
-test-apis-manual: ## Run comprehensive manual API tests (requires valid credentials)
+test-apis-manual: ## Check live API metadata (requires valid credentials)
 	@if [ -f .env ]; then echo "📄 Loading environment from .env file..."; fi
 	uv run --env-file .env python tests/manual_api_integration.py
 
-test-apis-verbose: ## Run manual API tests with detailed output
+test-apis-verbose: ## Check live API metadata with detailed output
 	@if [ -f .env ]; then echo "📄 Loading environment from .env file..."; fi
 	PYTHONPATH=. uv run --env-file .env python -v tests/manual_api_integration.py
 
@@ -164,8 +164,8 @@ version: ## Show current version
 	uv run python -c "from importlib.metadata import version; print(f'mcp-lightcast v{version(\"mcp-lightcast\")}')"
 
 # Documentation
-docs-serve: ## Serve documentation locally (if implemented)
-	@echo "Documentation server not yet implemented"
+docs-serve: ## Generate the tool reference and serve documentation locally
+	uv run --group docs python scripts/docs.py serve
 
 # Claude Desktop Integration
 claude-config: ## Show Claude Desktop configuration
@@ -191,7 +191,7 @@ claude-config: ## Show Claude Desktop configuration
 # All-in-one commands
 check: lint type-check test ## Run all checks (lint, type-check, test)
 
-check-apis: ## Run all checks plus manual API tests
+check-apis: ## Run all checks plus live API metadata checks
 	make check && make test-apis-manual
 
 ci: clean install-dev check ## Run CI pipeline locally

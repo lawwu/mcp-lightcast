@@ -1,11 +1,27 @@
 """Lightcast taxonomy discovery, mapping, and current classifiers."""
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, Field, FiniteFloat
 
-from .base import APIError, BaseLightcastClient, segment
+from .base import (
+    APIError,
+    BaseLightcastClient,
+    response_data,
+    response_warnings,
+    segment,
+)
+
+
+class Occupation(BaseModel):
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+
+
+class OccupationMatch(BaseModel):
+    concept: Occupation
+    confidence: FiniteFloat = Field(strict=True)
 
 
 class SkillExtractionResult(BaseModel):
@@ -19,15 +35,31 @@ class SkillsExtractionResult(BaseModel):
     warnings: list[Any] = Field(default_factory=list)
 
 
+def latest_active_release(releases: list[dict[str, Any]], now: datetime) -> str:
+    """Select from the current account's catalog, including numeric month ordering."""
+    try:
+        active = [
+            row["release"]
+            for row in releases
+            if not row.get("removalDate")
+            or datetime.fromisoformat(row["removalDate"].replace("Z", "+00:00")) > now
+        ]
+        if active:
+            latest: str = max(
+                active, key=lambda release: tuple(map(int, release.split(".")))
+            )
+            return latest
+    except KeyError, AttributeError, TypeError, ValueError:
+        raise APIError("Invalid Classification release metadata.") from None
+    raise APIError("No active Classification releases are available for this account.")
+
+
 class ClassificationAPIClient(BaseLightcastClient):
     def __init__(self) -> None:
         super().__init__("classification")
-        self._release: str | None = None
 
     async def get_releases(self) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.get("classifications"))["data"]
-        )
+        return response_data(await self.get("classifications"), list[dict[str, Any]])
 
     async def get_available_versions(self) -> list[str]:
         return [r["release"] for r in await self.get_releases()]
@@ -35,23 +67,9 @@ class ClassificationAPIClient(BaseLightcastClient):
     async def resolve_release(self, version: str = "latest") -> str:
         if version != "latest":
             return segment(version)
-        if self._release is None:
-            now = datetime.now(UTC)
-            releases = [
-                r
-                for r in await self.get_releases()
-                if not r.get("removalDate")
-                or datetime.fromisoformat(r["removalDate"].replace("Z", "+00:00")) > now
-            ]
-            if not releases:
-                raise APIError(
-                    "No active Classification releases are available for this account."
-                )
-            latest: str = max(
-                releases, key=lambda r: tuple(int(n) for n in r["release"].split("."))
-            )["release"]
-            self._release = latest
-        return self._release
+        return latest_active_release(
+            await self.get_releases(), self._runtime._clock.utcnow()
+        )
 
     async def get_version_metadata(self, version: str = "latest") -> dict[str, Any]:
         release = await self.resolve_release(version)
@@ -78,9 +96,9 @@ class ClassificationAPIClient(BaseLightcastClient):
                 "outputLocale": output_locale,
             },
         )
-        return SkillsExtractionResult(
-            **response["data"], warnings=response.get("warnings", [])
-        )
+        extracted = response_data(response, SkillsExtractionResult)
+        extracted.warnings.extend(response_warnings(response))
+        return extracted
 
     async def normalize_title(
         self,
@@ -89,7 +107,7 @@ class ClassificationAPIClient(BaseLightcastClient):
         version: str = "latest",
     ) -> dict[str, Any]:
         release = await self.resolve_release(version)
-        return await self.post(
+        response = await self.post(
             f"classifications/{release}/titles/normalize",
             data={
                 "terms": [title_text],
@@ -98,6 +116,10 @@ class ClassificationAPIClient(BaseLightcastClient):
                 "fields": ["id", "name"],
             },
         )
+
+        if not isinstance(response.get("data"), (dict, list)):
+            raise APIError("Lightcast returned invalid classifier normalization data.")
+        return response
 
     async def classify_occupation(
         self,
@@ -120,9 +142,7 @@ class ClassificationAPIClient(BaseLightcastClient):
         )
 
     async def get_available_mappings(self) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.get("mappings"))["data"]
-        )
+        return response_data(await self.get("mappings"), list[dict[str, Any]])
 
     async def map_concepts(
         self, mapping_name: str, id_list: list[str]

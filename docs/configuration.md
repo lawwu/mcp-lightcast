@@ -1,6 +1,6 @@
 # Configuration
 
-The installed package and repository checkout use the same configuration. Values come from environment variables first, then the working directory’s `.env`. `--env-file` loads a specific file before clients are created; existing environment variables take precedence.
+The installed package and repository checkout use the same configuration. Process environment variables take precedence. By default the CLI reads the working directory’s `.env`. With `--env-file`, it reads only the selected file for Lightcast and server settings. Put all required file-based settings there if you previously relied on merging two files. FastMCP also reads the selected file unless the process explicitly sets `FASTMCP_ENV_FILE`.
 
 ## Lightcast connection
 
@@ -63,6 +63,6 @@ Combined workflows expose separate version parameters. Do not pass a Skills taxo
 
 The client spaces requests across short-lived clients for each service. Limits are process-local; multiple server processes still share your account quota.
 
-A `401` refreshes only the token for the affected scope and retries once. `403` fails immediately. `502`, `503`, and `504` use bounded backoff. `429` is retried only when `Retry-After` is present and at most five seconds. Longer or unspecified delays produce a quota error with reset information for Python callers.
+A `401` refreshes only the token for the affected scope and retries once. `403` fails immediately. `502`, `503`, and `504` use bounded backoff. `429` is retried only when `Retry-After` is present and at most five seconds. For longer waits, the MCP error includes the service and validated retry delay. If timing is unavailable, check your account quota. Python callers can also inspect the reset headers in `RateLimitError.response_data`.
 
 The HTTP CLI enables Host/Origin protection. Trusted reverse-proxy hosts and browser origins can be supplied through `FASTMCP_HTTP_ALLOWED_HOSTS` and `FASTMCP_HTTP_ALLOWED_ORIGINS` as JSON arrays. See [MCP practices](mcp-review.md) before exposing the server to other users.

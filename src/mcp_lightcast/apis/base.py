@@ -1,6 +1,7 @@
 """Shared transport for documented, read-only Lightcast API operations."""
 
 import asyncio
+import math
 import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
@@ -14,6 +15,7 @@ from weakref import WeakKeyDictionary
 
 import httpx
 from fastmcp.exceptions import ToolError
+from pydantic import TypeAdapter, ValidationError
 
 from ..auth.credentials import (
     ConfiguredCredentialProvider,
@@ -35,14 +37,43 @@ class APIError(ToolError):
         super().__init__(message)
 
 
+def response_data[T](response: dict[str, Any], expected: type[T]) -> T:
+    """Require the data envelope, including when an empty collection is valid."""
+    try:
+        return TypeAdapter(expected).validate_python(response["data"])
+    except KeyError, ValidationError:
+        raise APIError("Lightcast returned missing or invalid response data.") from None
+
+
+def response_warnings(response: dict[str, Any]) -> list[Any]:
+    warnings = response.get("warnings") or []
+    if not isinstance(warnings, list):
+        warnings = [warnings]
+    if response.get("warning"):
+        return [*warnings, response["warning"]]
+    return list(warnings)
+
+
+class ResultList[T](list[T]):
+    """Keep Python list compatibility while retaining service warnings."""
+
+    def __init__(self, response: dict[str, Any], data_type: type[list[T]]) -> None:
+        super().__init__(response_data(response, data_type))
+        self.warnings = response_warnings(response)
+
+
 class RateLimitError(APIError):
     """Quota or request rate exceeded; response_data contains reset headers."""
 
 
+class InvalidArgument(ToolError, ValueError):
+    """An input problem with a caller-safe explanation."""
+
+
 def segment(value: str) -> str:
     """Keep caller-provided IDs within a single URL path segment."""
-    if not value or value in {".", ".."}:
-        raise ValueError(
+    if not value.strip() or value in {".", ".."}:
+        raise InvalidArgument(
             "An identifier or version must be nonempty and cannot be '.' or '..'."
         )
     return quote(value, safe="")
@@ -212,7 +243,7 @@ class BaseLightcastClient:
         await self.client.aclose()
         return None
 
-    def _retry_delay(self, response: httpx.Response, attempt: int) -> float | None:
+    def _retry_after(self, response: httpx.Response) -> float | None:
         raw = response.headers.get("Retry-After")
         if raw:
             delay: float
@@ -223,11 +254,11 @@ class BaseLightcastClient:
                     delay = (
                         parsedate_to_datetime(raw) - self._runtime._clock.utcnow()
                     ).total_seconds()
-                except TypeError, ValueError:
+                except TypeError, ValueError, OverflowError:
                     return None
-            return max(0, delay) if delay <= 5 else None
-        # A 429 without Retry-After may be a monthly/yearly quota.
-        return None if response.status_code == 429 else 0.5 * 2.0**attempt
+            if math.isfinite(delay) and 0 <= delay <= 2**31 - 1:
+                return delay
+        return None
 
     async def _request_json(
         self,
@@ -271,28 +302,40 @@ class BaseLightcastClient:
                 )
                 refreshed = True
                 continue
-            if (
-                response.status_code in {429, 502, 503, 504}
-                and retries < self.config.max_retries
-            ):
-                delay = self._retry_delay(response, retries)
-                if delay is not None:
+            if response.status_code in {429, 502, 503, 504}:
+                retry_after = self._retry_after(response)
+                delay = (
+                    retry_after
+                    if retry_after is not None and retry_after <= 5
+                    else None
+                )
+                if (
+                    response.status_code != 429
+                    and "Retry-After" not in response.headers
+                ):
+                    delay = 0.5 * 2.0**retries
+                if delay is not None and retries < self.config.max_retries:
                     await self._runtime._clock.sleep(delay)
                     retries += 1
                     continue
-            if response.status_code == 429:
-                raise RateLimitError(
-                    "Lightcast rate limit or quota exceeded. Check reset headers before retrying.",
-                    429,
-                    {
-                        "retry_after": response.headers.get("Retry-After"),
-                        "reset_time": response.headers.get("RateLimit-Reset")
-                        or response.headers.get("X-Rate-Limit-Reset"),
-                        "remaining": response.headers.get("RateLimit-Remaining")
-                        or response.headers.get("X-Rate-Limit-Remaining"),
-                        "limit": response.headers.get("X-Rate-Limit-Limit"),
-                    },
-                )
+                if response.status_code == 429:
+                    hint = (
+                        f"Retry in {math.ceil(retry_after)} seconds."
+                        if retry_after is not None
+                        else "Reset time unknown. Check your account quota."
+                    )
+                    raise RateLimitError(
+                        f"Lightcast {self.api_name or 'API'} rate limit or quota exceeded (HTTP 429). {hint}",
+                        429,
+                        {
+                            "retry_after": response.headers.get("Retry-After"),
+                            "reset_time": response.headers.get("RateLimit-Reset")
+                            or response.headers.get("X-Rate-Limit-Reset"),
+                            "remaining": response.headers.get("RateLimit-Remaining")
+                            or response.headers.get("X-Rate-Limit-Remaining"),
+                            "limit": response.headers.get("X-Rate-Limit-Limit"),
+                        },
+                    )
             if not response.is_success:
                 try:
                     details = response.json()

@@ -1,8 +1,10 @@
 """US Job Postings API: query bodies follow the published JPA contract."""
 
-from typing import Any, Literal
+from calendar import monthrange
+from datetime import date
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .base import BaseLightcastClient, segment
 
@@ -12,6 +14,26 @@ class PostingTimeframe(BaseModel):
     start: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")
     end: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")
     type: Literal["posted", "active", "expired"] = "active"
+
+    @model_validator(mode="after")
+    def check_range(self) -> Self:
+        # Dates stay in their original (month or day) precision on the wire.
+        try:
+            start = date.fromisoformat(
+                self.start + "-01" if len(self.start) == 7 else self.start
+            )
+            if len(self.end) == 7:
+                year, month = map(int, self.end.split("-"))
+                end = date(year, month, monthrange(year, month)[1])
+            else:
+                end = date.fromisoformat(self.end)
+        except ValueError:
+            raise ValueError(
+                "Use a valid calendar month (YYYY-MM) or date (YYYY-MM-DD)."
+            ) from None
+        if start > end:
+            raise ValueError("The start date must be on or before the end date.")
+        return self
 
 
 class PostingFilters(BaseModel):

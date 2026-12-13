@@ -84,6 +84,18 @@ async def test_transient_retries_are_bounded(api_mock, clock):
     assert 0.5 in clock.delays and 1.0 in clock.delays
 
 
+async def test_transient_backoff_respects_five_configured_retries(
+    api_mock, clock, monkeypatch
+):
+    monkeypatch.setenv("LIGHTCAST_MAX_RETRIES", "5")
+    for _ in range(5):
+        api_mock.add_response(status_code=503)
+    api_mock.add_response(json={"data": []})
+    async with BaseLightcastClient("skills") as client:
+        assert await client.get("meta") == {"data": []}
+    assert 8.0 in clock.delays
+
+
 async def test_transport_exception_is_sanitized(api_mock):
     api_mock.add_exception(httpx.ReadTimeout("secret request text"))
     async with BaseLightcastClient("skills") as c:

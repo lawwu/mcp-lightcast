@@ -1,5 +1,7 @@
 """Current and legacy MCP interoperability and HTTP request protections."""
 
+from importlib.metadata import version as package_version
+
 import httpx
 import jsonschema
 import pytest
@@ -16,7 +18,7 @@ async def test_both_protocol_eras_and_stable_catalog(mode, version):
         first = await client.list_tools()
         second = await client.list_tools()
         assert client.protocol_version == version
-        assert client.server_info.version == "0.4.1"
+        assert client.server_info.version == package_version("mcp-lightcast")
         assert "Core LMI" in client.instructions
     assert [t.name for t in first] == [t.name for t in second]
     assert len(first) == 37
@@ -111,3 +113,69 @@ async def test_invalid_core_arguments_fail_before_network(name, args):
     async with Client(mcp) as client:
         result = await client.call_tool(name, args, raise_on_error=False)
     assert result.is_error
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "hint"),
+    [
+        (
+            "get_posting_statistics",
+            {"filters": {"when": {"start": "2026-99", "end": "2026-00"}}},
+            "calendar",
+        ),
+        (
+            "search_job_postings",
+            {"filters": {"when": {"start": "2026-02-29", "end": "2026-03-01"}}},
+            "calendar",
+        ),
+        (
+            "get_posting_rankings",
+            {
+                "facet": "skills_name",
+                "filters": {"when": {"start": "2026-12", "end": "2026-01"}},
+            },
+            "before",
+        ),
+        (
+            "get_core_lmi_dimension",
+            {"dataset": "example", "dimension": "."},
+            "identifier",
+        ),
+        (
+            "get_core_lmi_dimension",
+            {"dataset": "example", "dimension": "Area", "search": ".."},
+            "identifier",
+        ),
+        ("query_similarity", {"model": "soc", "input": ["15-1252"]}, "single"),
+        (
+            "normalize_title_and_get_skills",
+            {"raw_title": "Developer", "skill_type": "ST1,"},
+            "nonempty",
+        ),
+        ("search_skills", {"query": "   "}, "pattern"),
+    ],
+)
+async def test_invalid_inputs_are_actionable_before_oauth(
+    httpx_mock, tool, arguments, hint
+):
+    async with Client(mcp) as client:
+        result = await client.call_tool(tool, arguments, raise_on_error=False)
+    assert result.is_error
+    assert hint in result.content[0].text.lower()
+    assert not httpx_mock.get_requests()
+
+
+@pytest.mark.parametrize(
+    ("delay", "hint"),
+    [("90", "90 seconds"), ("private-header", "unknown"), ("inf", "unknown")],
+)
+async def test_rate_error_exposes_only_safe_wait_time(api_mock, delay, hint):
+    api_mock.add_response(
+        status_code=429, headers={"Retry-After": delay}, text="private-body"
+    )
+    async with Client(mcp) as client:
+        result = await client.call_tool("get_skills_metadata", {}, raise_on_error=False)
+    assert result.is_error
+    text = result.content[0].text
+    assert hint in text and "skills" in text and "private" not in text
+    assert len(api_mock.get_requests()) == 1

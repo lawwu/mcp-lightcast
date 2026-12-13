@@ -25,7 +25,26 @@ Tool: `normalize_title_and_get_skills`
 }
 ```
 
-Check `workflow_metadata.status`. A `partial` result contains useful completed steps and an `errors` list; it is not a complete skill profile. If no title or occupation matches, that status is returned explicitly.
+Check `workflow_metadata.status` before interpreting the skill list. A `partial` result keeps completed steps and explains which steps failed. An empty list in a partial result gives no evidence about the skills associated with that occupation.
+
+For example, a synthetic response after a failed Similarity lookup could contain this metadata.
+
+```json
+{
+  "workflow_metadata": {
+    "status": "partial",
+    "steps_completed": [
+      "title_normalization",
+      "occupation_classification"
+    ],
+    "errors": ["Skills for O1: Lightcast returned missing or invalid response data."],
+    "warnings": [],
+    "skill_type_filter": "not_requested"
+  }
+}
+```
+
+A successful lookup with no matching title returns `no_match`. A normalized title with no matching occupations returns `no_occupation_match`. When requesting a skill type, check for `skill_type_filter: applied` before using the list as a filtered result.
 
 ## Compare two occupations
 

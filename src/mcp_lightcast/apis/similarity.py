@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, TypeAdapter
 
-from .base import BaseLightcastClient, segment
+from .base import BaseLightcastClient, InvalidArgument, ResultList, segment
 
 
 class SimilarityResult(BaseModel):
@@ -48,15 +48,16 @@ class SimilarityAPIClient(BaseLightcastClient):
         lot_version: str = "7",
     ) -> dict[str, Any]:
         if not 1 <= limit <= 100 or not 0 <= min_score <= 1:
-            raise ValueError("limit must be 1–100 and min_score must be 0–1.")
-        if not input or (
-            isinstance(input, list) and (len(input) > 1000 or any(not x for x in input))
-        ):
-            raise ValueError("Provide an ID or 1–1000 skill IDs.")
+            raise InvalidArgument("limit must be 1–100 and min_score must be 0–1.")
+        ids = [input] if isinstance(input, str) else input
+        if not 1 <= len(ids) <= 1000 or any(not value.strip() for value in ids):
+            raise InvalidArgument("Provide an ID or 1–1000 skill IDs.")
         if isinstance(input, list) and not (
             model == "skill" or model.startswith("skill-")
         ):
-            raise ValueError("Only skill-input models accept a list of IDs.")
+            raise InvalidArgument(
+                "Supply a single occupation ID. Only skill-input models accept a list of IDs."
+            )
         filters: dict[str, Any] = {"minScore": min_score}
         if filter_ids is not None:
             filters["ids"] = filter_ids
@@ -68,28 +69,28 @@ class SimilarityAPIClient(BaseLightcastClient):
 
     async def find_similar_skills_bulk(
         self, skill_ids: list[str], limit: int = 10
-    ) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.query_model("skill", skill_ids, limit))["data"]
+    ) -> ResultList[dict[str, Any]]:
+        return ResultList(
+            await self.query_model("skill", skill_ids, limit), list[dict[str, Any]]
         )
 
     async def find_similar_occupations_soc(
         self, soc_code: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.query_model("soc", soc_code, limit))["data"]
+    ) -> ResultList[dict[str, Any]]:
+        return ResultList(
+            await self.query_model("soc", soc_code, limit), list[dict[str, Any]]
         )
 
     async def find_similar_occupations_lotocc(
         self, lot_id: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.query_model("lotocc", lot_id, limit))["data"]
+    ) -> ResultList[dict[str, Any]]:
+        return ResultList(
+            await self.query_model("lotocc", lot_id, limit), list[dict[str, Any]]
         )
 
     async def find_similar_occupations_onet(
         self, onet_code: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
-        return TypeAdapter(list[dict[str, Any]]).validate_python(
-            (await self.query_model("onet", onet_code, limit))["data"]
+    ) -> ResultList[dict[str, Any]]:
+        return ResultList(
+            await self.query_model("onet", onet_code, limit), list[dict[str, Any]]
         )

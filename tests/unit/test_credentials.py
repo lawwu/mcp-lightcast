@@ -212,3 +212,29 @@ async def test_metadata_cache_does_not_cross_credentials(api_mock):
 
         with pytest.raises(APIError, match="403"):
             await versions.get_latest_skills_version()
+
+
+async def test_explicit_auth_config_respects_header_mode_and_bound_provider(httpx_mock):
+    config = get_settings().model_copy(update={"credential_mode": "headers"})
+    auth = LightcastAuth(config)
+    with pytest.raises(AuthenticationError, match="require an HTTP request"):
+        await auth.get_access_token()
+    assert not httpx_mock.get_requests()
+    httpx_mock.add_response(
+        json={"access_token": "token", "expires_in": 300, "token_type": "Bearer"}
+    )
+    with credential_provider_context(FixedProvider()):
+        await auth.get_access_token()
+    assert parse_qs(httpx_mock.get_request().content.decode())["client_id"] == [
+        "account-a"
+    ]
+
+
+async def test_reused_classifier_discovers_each_accounts_release(api_mock):
+    from mcp_lightcast.apis.classification import ClassificationAPIClient
+
+    async with ClassificationAPIClient() as client:
+        for account, release in (("first", "2026.9"), ("second", "2026.11")):
+            api_mock.add_response(json={"data": [{"release": release}]})
+            with credential_provider_context(FixedProvider(account)):
+                assert await client.resolve_release() == release
