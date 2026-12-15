@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/checkout-uv@v1.1.0
+      - uses: lawwu/actions/checkout-uv@v1.2.0
         with:
           enable-cache: 'false'
           version: '0.13.7'
@@ -46,4 +46,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: lawwu/actions/deploy-pages@v1.1.0
+        uses: lawwu/actions/deploy-pages@v1.2.0

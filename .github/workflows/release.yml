@@ -27,14 +27,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v7.0.1
+    - uses: lawwu/actions/checkout-python@v1.2.0
       with:
-        persist-credentials: false
-        fetch-depth: 0
-
-    - name: Set up Python
-      uses: actions/setup-python@v7.1.0
-      with:
+        fetch-depth: '0'
         python-version: '3.14'
 
     - name: Install uv
@@ -105,7 +100,7 @@ jobs:
       id-token: write
 
     steps:
-    - uses: lawwu/actions/publish-pypi@v1.1.0
+    - uses: lawwu/actions/publish-pypi@v1.2.0
       with:
         artifact: 'dist'
         index: 'pypi'
@@ -122,7 +117,7 @@ jobs:
       id-token: write
 
     steps:
-    - uses: lawwu/actions/publish-pypi@v1.1.0
+    - uses: lawwu/actions/publish-pypi@v1.2.0
       with:
         artifact: 'dist'
         index: 'testpypi'

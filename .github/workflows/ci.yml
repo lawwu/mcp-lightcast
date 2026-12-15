@@ -18,7 +18,7 @@ jobs:
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
-      - uses: lawwu/actions/checkout-uv@v1.1.0
+      - uses: lawwu/actions/checkout-uv@v1.2.0
         with:
           enable-cache: 'false'
           version: '0.13.7'
