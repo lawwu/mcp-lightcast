@@ -18,12 +18,9 @@ jobs:
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: lawwu/actions/checkout-uv@v1.1.0
         with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: false
+          enable-cache: 'false'
           version: '0.13.7'
       - uses: actions/setup-python@v7.1.0
         with:

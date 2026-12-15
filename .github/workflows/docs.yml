@@ -22,12 +22,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: lawwu/actions/checkout-uv@v1.1.0
         with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: false
+          enable-cache: 'false'
           version: '0.13.7'
       - uses: actions/setup-python@v7.1.0
         with:
@@ -48,6 +45,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v6.0.0
-      - uses: actions/deploy-pages@v5.0.1
-        id: deployment
+      - id: deployment
+        uses: lawwu/actions/deploy-pages@v1.1.0
