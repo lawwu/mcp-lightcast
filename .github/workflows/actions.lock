@@ -4,15 +4,17 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/actions.yml':
-        - 'lawwu/actions@v1.2.0'
+        - 'lawwu/actions@verify-actions-lock/v1.0.0'
+        - 'lawwu/actions@zizmor/v1.0.0'
     '.github/workflows/ci.yml':
         - 'actions/setup-python@v7.1.0'
-        - 'lawwu/actions@v1.2.0'
+        - 'lawwu/actions@checkout-uv/v1.0.0'
     '.github/workflows/dependabot-merge.yml': []
     '.github/workflows/docs.yml':
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-pages-artifact@v5.0.0'
-        - 'lawwu/actions@v1.2.0'
+        - 'lawwu/actions@checkout-uv/v1.0.0'
+        - 'lawwu/actions@deploy-pages/v1.0.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
@@ -22,7 +24,8 @@ workflows:
         - 'docker/login-action@v4.8.0'
         - 'docker/metadata-action@v6.2.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'lawwu/actions@v1.2.0'
+        - 'lawwu/actions@checkout-python/v1.0.0'
+        - 'lawwu/actions@publish-pypi/v1.0.0'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
@@ -121,19 +124,52 @@ dependencies:
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
         owner_id: 9919
         repo_id: 259445878
-    'lawwu/actions@v1.2.0':
-        ref: 'v1.2.0'
-        commit: 'sha1-37e6eaafe1a88357cd265391d866fcae72131348'
+    'lawwu/actions@checkout-python/v1.0.0':
+        ref: 'checkout-python/v1.0.0'
+        commit: 'sha1-d74bd216420126ad73baf63c0fa2feda463bb6fe'
         owner_id: 9869041
         repo_id: 1497499642
         uses:
             - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+            - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
+    'lawwu/actions@checkout-uv/v1.0.0':
+        ref: 'checkout-uv/v1.0.0'
+        commit: 'sha1-7bd95330eaf9a561145352ab697ce42be9d7d9c2'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
+    'lawwu/actions@deploy-pages/v1.0.0':
+        ref: 'deploy-pages/v1.0.0'
+        commit: 'sha1-59173ae257e522d98b2ef8600bc75237e4fa1875'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
             - 'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d'
             - 'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'
+    'lawwu/actions@publish-pypi/v1.0.0':
+        ref: 'publish-pypi/v1.0.0'
+        commit: 'sha1-17d44dd0fa4ce7c430d6a86671fe33a175cf203b'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
             - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
-            - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
-            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
             - 'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086'
+    'lawwu/actions@verify-actions-lock/v1.0.0':
+        ref: 'verify-actions-lock/v1.0.0'
+        commit: 'sha1-8d7b4e7a5dc318a0ce84c52d949dd7606fe9fa13'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+    'lawwu/actions@zizmor/v1.0.0':
+        ref: 'zizmor/v1.0.0'
+        commit: 'sha1-82d5dd4229f5a920e8a6c21c27af3bdbe8afb250'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
             - 'zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1'
     'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086':
         ref: 'v1.14.3'

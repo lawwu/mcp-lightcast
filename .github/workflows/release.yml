@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: lawwu/actions/checkout-python@v1.2.0
+    - uses: lawwu/actions/checkout-python@checkout-python/v1.0.0
       with:
         fetch-depth: '0'
         python-version: '3.14'
@@ -100,7 +100,7 @@ jobs:
       id-token: write
 
     steps:
-    - uses: lawwu/actions/publish-pypi@v1.2.0
+    - uses: lawwu/actions/publish-pypi@publish-pypi/v1.0.0
       with:
         artifact: 'dist'
         index: 'pypi'
@@ -117,7 +117,7 @@ jobs:
       id-token: write
 
     steps:
-    - uses: lawwu/actions/publish-pypi@v1.2.0
+    - uses: lawwu/actions/publish-pypi@publish-pypi/v1.0.0
       with:
         artifact: 'dist'
         index: 'testpypi'
