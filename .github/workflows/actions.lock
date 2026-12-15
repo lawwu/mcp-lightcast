@@ -6,9 +6,7 @@ workflows:
     '.github/workflows/actions.yml':
         - 'lawwu/actions@v1.2.0'
     '.github/workflows/ci.yml':
-        - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
-        - 'astral-sh/setup-uv@v10.4.2'
         - 'lawwu/actions@v1.2.0'
     '.github/workflows/dependabot-merge.yml': []
     '.github/workflows/docs.yml':
