@@ -22,9 +22,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/checkout-uv@checkout-uv/v1.0.0
+      - uses: actions/checkout@v7.0.1
         with:
-          enable-cache: 'false'
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
           version: '0.13.7'
       - uses: actions/setup-python@v7.1.0
         with:

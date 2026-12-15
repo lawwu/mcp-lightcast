@@ -27,9 +27,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: lawwu/actions/checkout-python@checkout-python/v1.0.0
+    - uses: actions/checkout@v7.0.1
       with:
-        fetch-depth: '0'
+        persist-credentials: false
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v7.1.0
+      with:
         python-version: '3.14'
 
     - name: Install uv
