@@ -48,6 +48,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v6.0.0
-      - uses: actions/deploy-pages@v5.0.1
-        id: deployment
+      - id: deployment
+        uses: lawwu/actions/deploy-pages@deploy-pages/v1.0.0
