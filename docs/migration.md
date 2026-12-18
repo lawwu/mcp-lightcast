@@ -1,12 +1,13 @@
 # Migration guide
 
-## Upgrading from 0.5 to 0.6.0
+## Upgrading from 0.5 to 0.6
 
-No tool, configuration or credential changes. All 37 tools keep their names,
+Install 0.6.1; 0.6.0 was not published to PyPI. There are no tool, configuration or
+credential changes. All 37 tools keep their names,
 inputs and results. Python 3.14 or newer is still required.
 
 - **HTTP routes.** `GET /` and `GET /docs` now serve a browser [landing page](deployment.md#http-landing-page) instead of 404. Point liveness checks at `/health`.
-- **Docker.** Change a pinned `0.5` image tag to `0.6.0` for this release or `0.6` to follow the new minor series.
+- **Docker.** Change a pinned `0.5` image tag to `0.6.1` for this release or `0.6` to follow the new minor series.
 
 ## Upgrading from 0.4 to 0.5.0
 

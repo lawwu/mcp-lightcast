@@ -2,19 +2,19 @@
 
 **Lightcast’s labor-market intelligence, connected to your AI tools.**
 
-[Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.6.0/) · [v0.6.0 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.6.0)
+[Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.6.1/) · [v0.6.1 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.6.1)
 
 37 MCP tools for Skills, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US Job Postings, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
-## Install v0.6.0
+## Install v0.6.1
 
-Version **0.6.0** is available on PyPI and requires **Python 3.14 or newer**. With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run the published package without cloning this repository:
+Version **0.6.1** is available on PyPI and requires **Python 3.14 or newer**. With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run the published package without cloning this repository:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.6.0 --version
+uvx --python 3.14 mcp-lightcast@0.6.1 --version
 ```
 
-Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.6.0"`, then use the `mcp-lightcast` command directly.
+Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.6.1"`, then use the `mcp-lightcast` command directly.
 
 **Upgrading from 0.4?** If you pass `--env-file`, include all file-based settings there. See the [upgrade guide](https://lawwu.github.io/mcp-lightcast/migration/#upgrading-from-04-to-050) for configuration, workflow schemas, and Core LMI pagination.
 
@@ -34,8 +34,8 @@ LIGHTCAST_CLIENT_SECRET=your-client-secret
 From the directory containing `.env`, check authentication and start the server:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.6.0 --env-file .env --validate-config
-uvx --python 3.14 mcp-lightcast@0.6.0 --env-file .env --transport stdio
+uvx --python 3.14 mcp-lightcast@0.6.1 --env-file .env --validate-config
+uvx --python 3.14 mcp-lightcast@0.6.1 --env-file .env --transport stdio
 ```
 
 The authentication check validates the default scope; it does not establish access to every API or Core LMI dataset.
@@ -50,7 +50,7 @@ For a client that launches local MCP servers, use the following configuration. R
     "lightcast": {
       "command": "uvx",
       "args": [
-        "--python", "3.14", "mcp-lightcast@0.6.0",
+        "--python", "3.14", "mcp-lightcast@0.6.1",
         "--env-file", "/absolute/path/to/lightcast.env",
         "--transport", "stdio", "--quiet"
       ]
@@ -62,7 +62,7 @@ For a client that launches local MCP servers, use the following configuration. R
 For HTTP:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.6.0 --env-file .env \
+uvx --python 3.14 mcp-lightcast@0.6.1 --env-file .env \
   --transport streamable-http --host 127.0.0.1 --port 3000
 ```
 
@@ -76,7 +76,7 @@ The published image includes Python and the server:
 
 ```bash
 docker run --rm -i --platform linux/amd64 --env-file .env \
-  ghcr.io/lawwu/mcp-lightcast:0.6.0
+  ghcr.io/lawwu/mcp-lightcast:0.6.1
 ```
 
 The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving tags `0.6` and `latest` are also available. See [deployment](https://lawwu.github.io/mcp-lightcast/deployment/) for HTTP hosting.

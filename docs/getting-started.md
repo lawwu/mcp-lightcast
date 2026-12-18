@@ -4,14 +4,14 @@ You need Python **3.14 or later**, [uv](https://docs.astral.sh/uv/getting-starte
 
 ## Install this version
 
-Version **0.6.0 is published on [PyPI](https://pypi.org/project/mcp-lightcast/0.6.0/)**. Run it without a repository checkout:
+Version **0.6.1 is published on [PyPI](https://pypi.org/project/mcp-lightcast/0.6.1/)**. Run it without a repository checkout:
 
 ```bash
 uvx --python 3.14 \
-  mcp-lightcast@0.6.0 --version
+  mcp-lightcast@0.6.1 --version
 ```
 
-Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.6.0"`, then use `mcp-lightcast` directly. If you are upgrading, see the [migration guide](migration.md).
+Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.6.1"`, then use `mcp-lightcast` directly. If you are upgrading, see the [migration guide](migration.md).
 
 Create a local `.env` file and set:
 
@@ -26,7 +26,7 @@ Use `LIGHTCAST_OAUTH_SCOPE=lightcast_open_free` if that is the scope assigned to
 
 ```bash
 uvx --python 3.14 \
-  mcp-lightcast@0.6.0 \
+  mcp-lightcast@0.6.1 \
   --env-file .env --validate-config
 ```
 
@@ -34,7 +34,7 @@ This makes one authentication request using your default scope. It does not prov
 
 ```bash
 uvx --python 3.14 \
-  --from mcp-lightcast==0.6.0 \
+  --from mcp-lightcast==0.6.1 \
   python -m mcp_lightcast.diagnostics
 ```
 
@@ -49,7 +49,7 @@ Use the following configuration in a client that supports local MCP servers. Rep
       "command": "uvx",
       "args": [
         "--python", "3.14",
-        "mcp-lightcast@0.6.0",
+        "mcp-lightcast@0.6.1",
         "--env-file",
         "/path/to/lightcast.env",
         "--transport", "stdio",
@@ -82,7 +82,7 @@ Your client should call `search_skills`, followed by `get_related_skills` with t
 
 ```bash
 uvx --python 3.14 \
-  mcp-lightcast@0.6.0 --env-file .env \
+  mcp-lightcast@0.6.1 --env-file .env \
   --transport streamable-http \
   --host 127.0.0.1 --port 3000
 ```
@@ -99,7 +99,7 @@ The published container includes Python and starts with stdio:
 docker run --rm -i \
   --platform linux/amd64 \
   --env-file .env \
-  ghcr.io/lawwu/mcp-lightcast:0.6.0
+  ghcr.io/lawwu/mcp-lightcast:0.6.1
 ```
 
 The image targets Linux amd64; Docker can emulate it on Apple Silicon. See [deployment](deployment.md) for HTTP hosting.
