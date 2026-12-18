@@ -86,8 +86,7 @@ lint: ## Run linting with ruff
 lint-fix: ## Run linting with auto-fix
 	uv run ruff check --fix src/ tests/
 
-format: ## Format code with black and ruff
-	uv run black src/ tests/ config/
+format: ## Format code with ruff
 	uv run ruff format src/ tests/
 
 type-check: ## Run type checking with ty
