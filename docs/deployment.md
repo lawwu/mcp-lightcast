@@ -80,6 +80,12 @@ Successful probes return HTTP 200, `Content-Type: application/json`, and `Cache-
 
 Host and Origin protection also applies to `/health`. Use a loopback address or an allowed hostname for your monitoring probe. The endpoint returns no credentials, account metadata, or upstream error details. The HTTP service in `docker-compose.yml` uses it for container health monitoring.
 
+## HTTP landing page
+
+Opening the server in a browser at `/` or `/docs` shows a short landing page. It gives the server version and the full MCP endpoint URL, shows how to add the server to Claude Code, Codex, Antigravity, Cursor, VS Code and Pi, each with a copy button, and links to this documentation and to `/health`. The page does not list tools; clients discover them through MCP, and the [tool reference](reference/tools.md) documents them.
+
+The page is static. It does not authenticate to Lightcast, consume API quota, or show credentials, account details, or upstream state. `GET` and `HEAD` are supported; writes return 405. Its links are relative, so it also works behind a path prefix such as `/lightcast/`. The response sets a strict Content-Security-Policy. The page's one inline script fills in the endpoint URL and runs the agent tabs, copy buttons and light/dark toggle; without it the page still shows the relative endpoint path. Host and Origin protection apply as they do for `/health`.
+
 ## Behind an nginx reverse proxy
 
 Keep the backend on loopback when nginx runs on the same host, or on a private container network when the two run in separate containers. Set the public host and trusted browser origins in the server's environment file alongside your Lightcast credentials:
