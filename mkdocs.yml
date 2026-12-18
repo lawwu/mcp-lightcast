@@ -16,6 +16,7 @@ nav:
   - Guides:
       - Recipes: recipes.md
       - Core LMI examples: core-lmi.md
+      - Analysis skills: skills.md
       - Testing: testing.md
       - Deployment: deployment.md
   - Reference:

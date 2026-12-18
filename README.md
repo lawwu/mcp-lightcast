@@ -97,6 +97,8 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 
 Use metadata tools to discover fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
 
+The server also serves six [analysis skills](https://lawwu.github.io/mcp-lightcast/skills/) through the MCP skills extension. Each one guides an assistant through a common task: Core LMI analysis, role profiles, career transitions, regional demand briefs, skills from text, and access and quota checks.
+
 ## Core LMI support
 
 New in **v0.3.0**, Core LMI (Agnitio) provides employment, earnings, industry, education, and regional measures. It uses your existing Lightcast credentials and automatically requests the separate `agnitio` scope. Your Lightcast license determines which datasets you can query.
