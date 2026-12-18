@@ -66,3 +66,7 @@ See the [complete input schemas](reference/tools.md) for all 37 tools.
 ## Core LMI
 
 Use [`list_core_lmi_datasets`](reference/tools.md#list_core_lmi_datasets) → [`get_core_lmi_versions`](reference/tools.md#get_core_lmi_versions) → [`get_core_lmi_metadata`](reference/tools.md#get_core_lmi_metadata) → [`get_core_lmi_dimension`](reference/tools.md#get_core_lmi_dimension) → [`query_core_lmi`](reference/tools.md#query_core_lmi) to move from account access to a reproducible data query. [Core LMI examples](core-lmi.md) cover employment, annual earnings, regional industry analysis, and education completions, plus the observed pagination and cost-of-living limitations.
+
+## Analysis skills
+
+For multi-step questions, the server serves [analysis skills](skills.md) that show an assistant which tools to call, in what order, and how to report partial results and quota errors.
