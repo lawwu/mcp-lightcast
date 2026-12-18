@@ -73,8 +73,8 @@ Explore employment, earnings, education, US job postings, and occupation benchma
 
 ```bash
 # With uv installed and your credentials in .env
-uvx --python 3.14 mcp-lightcast@0.5.0 --env-file .env --validate-config
-uvx --python 3.14 mcp-lightcast@0.5.0 --env-file .env --transport stdio
+uvx --python 3.14 mcp-lightcast@0.6.0 --env-file .env --validate-config
+uvx --python 3.14 mcp-lightcast@0.6.0 --env-file .env --transport stdio
 ```
 
 Add the server to your MCP client, then ask something concrete: **“Extract the skills in this job description and find related skills.”**
