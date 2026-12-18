@@ -6,10 +6,12 @@ from importlib.metadata import version
 from fastmcp import FastMCP
 from fastmcp.server.auth import AuthProvider
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 
 from .apis.base import RequestRuntime, get_request_runtime
 from .auth.credentials import CredentialMiddleware, CredentialProvider
+from .landing_page import HEADERS as LANDING_PAGE_HEADERS
+from .landing_page import render_landing_page
 from .settings import get_server_settings
 from .tools.classification_tools import register_classification_tools
 from .tools.core_lmi_tools import register_core_lmi_tools
@@ -61,6 +63,16 @@ def create_server(
     async def http_health(request: Request) -> JSONResponse:
         """HTTP liveness only: never authenticate or consume Lightcast API quota."""
         return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
+
+    landing_page = render_landing_page(
+        server_config.server_name, version("mcp-lightcast")
+    )
+
+    @mcp.custom_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    @mcp.custom_route("/docs", methods=["GET", "HEAD"], include_in_schema=False)
+    async def http_landing_page(request: Request) -> HTMLResponse:
+        """Browser landing page; static, so it never authenticates or calls Lightcast."""
+        return HTMLResponse(landing_page, headers=LANDING_PAGE_HEADERS)
 
     @mcp.resource("lightcast://server/info")
     async def server_info() -> dict:
