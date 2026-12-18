@@ -1,5 +1,13 @@
 # Migration guide
 
+## Upgrading from 0.5 to 0.6.0
+
+No tool, configuration or credential changes. All 37 tools keep their names,
+inputs and results. Python 3.14 or newer is still required.
+
+- **HTTP routes.** `GET /` and `GET /docs` now serve a browser [landing page](deployment.md#http-landing-page) instead of 404. Point liveness checks at `/health`.
+- **Docker.** Change a pinned `0.5` image tag to `0.6.0` for this release or `0.6` to follow the new minor series.
+
 ## Upgrading from 0.4 to 0.5.0
 
 All 37 tool names remain available. Refresh the tool catalog if your MCP client
