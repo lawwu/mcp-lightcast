@@ -17,11 +17,12 @@ question. If the user wants both, say which numbers come from which source.
 Run these steps in order. Each step's output supplies the next step's input, so
 never guess a dataset name, release, metric name or dimension code.
 
-1. **Find the dataset.** Call `list_core_lmi_datasets` with a short `query`, such
-   as `occupation`, `industry` or `completers`. Set `include_definitions: true`
-   when the name alone is ambiguous. Follow `pagination.next_offset` until you
-   find the right dataset. The catalog reflects the user's contract, so a
-   missing dataset means no access, not an error to work around.
+1. **Find the dataset.** Call `list_core_lmi_datasets` with a short `query`,
+   such as `occupation`, `industry` or `completers`. Set
+   `include_definitions: true` when the name alone is ambiguous. Follow
+   `pagination.next_offset` until you find the right dataset. The catalog
+   reflects the user's contract, so a missing dataset means no access, not an
+   error to work around.
 2. **Pin a release.** Call `get_core_lmi_versions`. Use `latest_numeric` unless
    the user names a release. Never pick `base` or `example` unless the user asks
    for them. Use the same release for every later call.
@@ -49,7 +50,8 @@ never guess a dataset name, release, metric name or dimension code.
   `{"King + Kitsap": ["53033", "53035"]}`.
 - **Concentration.** Use a metric with
   `"operation": {"name": "LocationQuotient", "geoparent": "0", "along": "<dimension>"}`.
-- **Change over time.** Use `"operation": {"name": "ShiftShare", "geoparent": "0", "along": "<dimension>", "base": "<earlier metric>"}`.
+- **Change over time.** Use
+  `"operation": {"name": "ShiftShare", "geoparent": "0", "along": "<dimension>", "base": "<earlier metric>"}`.
   It returns several component columns; report each by its returned label.
 - **Worker scope.** If you constrain `ClassOfWorker`, say which classes the
   numbers include, for example employees only, excluding the self-employed.

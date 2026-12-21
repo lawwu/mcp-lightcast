@@ -1,28 +1,43 @@
 ---
 name: regional-demand-brief
-description: Write a brief on hiring demand for a role, skill or industry in a US city, state or region from Lightcast job postings, optionally with Core LMI employment and earnings for context. Use when someone asks how much demand there is, who is hiring, which skills employers ask for, what postings pay, or how demand changed over a period somewhere in the US. Covers discovering filters and months, posting counts, top employers and skills, salary, period comparisons and clearly separated sources.
+description: Write a brief on hiring demand for a role, skill or industry in a city, state, region or country from Lightcast job postings in the US, UK, Canada or worldwide. Use when someone asks how much demand there is, who is hiring, which skills employers ask for, what postings pay, or how demand changed over a period. Covers choosing the postings service, discovering filters and months, posting counts, top employers and skills, advertised salary, period comparisons and optional US employment context.
 metadata:
   server: mcp-lightcast
 ---
 
 # Regional demand brief
 
-Job postings measure advertised demand in the US. They are not employment
-counts. A brief can add Core LMI employment and earnings for context, but keep
-the two sources apart.
+Job postings measure advertised demand. They are not employment counts. A US
+brief can add Core LMI employment and earnings for context, but keep the two
+sources apart.
 
-## 1. Discover what you can filter on
+## 1. Choose the service and discover its filters
 
-Call `get_postings_metadata` first. Use it to:
+| Place | Metadata | Tools |
+| --- | --- | --- |
+| US | `api: "postings"` | `get_posting_statistics`, `get_posting_rankings`, `search_job_postings` |
+| UK | `api: "postings_uk"` | The international tools below with `nation: "uk"` |
+| Canada | `api: "postings_ca"` | The same, with `nation: "ca"` |
+| Other countries, or several at once | `api: "postings_global"` | The same, with `nation: "global"` |
+
+The international tools are `get_international_posting_statistics`,
+`get_international_posting_rankings` and `search_international_job_postings`.
+They work like the US ones, and each nation needs its own license. The steps
+below name the US tools; swap in the matching one.
+
+Call `get_api_metadata` with that `api` value first. Use it to:
 
 - confirm the posting fields, filters, metrics and facets the account can use;
 - find the available months, so any period you request is inside them;
-- get the exact filter names for place and role, such as `city_name` or a
-  state field.
+- get the exact filter names for place and role. They differ by nation:
+  `city_name` or `state_name` in the US, `ttwa_name` in the UK, `province_name`
+  in Canada and `laa_country_name` worldwide.
 
 Use Lightcast IDs for the role where you can. Get a title ID from
 `normalize_job_title` or `search_job_titles`, or a skill ID from
-`search_skills`, rather than free text. Never guess an ID.
+`search_skills`, rather than free text. Outside the US, get place, title and
+company values from `search_international_posting_taxonomy`, because the IDs can
+differ by nation. Never guess an ID.
 
 ## 2. Choose the period
 
@@ -46,11 +61,15 @@ exactly which months each number covers.
   `facet: "skills_name"`.
 - **Examples:** `search_job_postings` with a small `limit` and only the
   `fields` you need. Use `get_job_posting_details` only when the user wants a
-  specific posting; it needs posting-detail permission.
+  specific posting (`get_international_job_posting` outside the US); it needs
+  posting-detail permission.
 
 Use the same filters in every call so the numbers describe the same postings.
 
-## 4. Optional: employment context
+To compare countries, use the global service for all of them so that the
+definitions match, and don't compare salaries in different currencies.
+
+## 4. Optional: US employment context
 
 For employment, projections or earnings in the same area, follow the
 core-lmi-analysis skill. Core LMI area and occupation codes are different from
@@ -58,7 +77,7 @@ posting filters, so look them up there and don't reuse posting values.
 
 ## 5. Write the brief
 
-- **Scope:** place, role or skill (with IDs), period and posting type.
+- **Scope:** service, place, role or skill (with IDs), period and posting type.
 - **Demand:** unique postings, and the change between periods if you compared
   them.
 - **Employers and skills:** the top 5 to 10 of each, with counts.

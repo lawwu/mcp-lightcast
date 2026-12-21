@@ -28,7 +28,7 @@ async def test_catalog_and_resources():
         uri.startswith("skill://")
         for uri in uris - {"lightcast://server/info", "lightcast://server/health"}
     )
-    assert len(uris) == 2 + 2 * 6
+    assert len(uris) == 2 + 2 * 11
     assert all(t.annotations.read_only_hint for t in tools)
     assert json.loads(info[0].text)["version"] == package_version("mcp-lightcast")
 

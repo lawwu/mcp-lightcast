@@ -21,7 +21,7 @@ improve extraction. Tell the user what you removed.
 
 - **A job posting with a title:** call `analyze_job_posting_skills` with
   `job_title` and `job_description`. It normalizes the title and returns
-  mentioned skills, each with the text it came from.
+  mentioned skills, each marked as found in the title, the description or both.
 - **Any other text:** call `extract_skills_from_text`.
 
 Start with `confidence_threshold: 0.5`. Raise it to 0.6 to 0.7 when the user
@@ -35,8 +35,8 @@ result.
 Call `bulk_retrieve_skills` once with all the extracted skill IDs to get names,
 types and descriptions. Use the same `version` as the extraction. Group the
 skills by type: `ST1` specialized, `ST2` common and `ST3` certifications. Keep
-each skill's confidence and, where returned, the text it came from, so the user
-can check it.
+each skill's confidence and, for a posting, where it was found, so the user can
+check it.
 
 ## 4. Map to another taxonomy (optional)
 

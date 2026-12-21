@@ -106,7 +106,7 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 
 Each API family needs its own Lightcast license and OAuth scope. [API coverage](https://lawwu.github.io/mcp-lightcast/api-coverage/) lists which families the server implements, the scope each one uses, and the families it skips. Use `get_api_metadata` to discover each API family's fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
 
-The server also serves six [analysis skills](https://lawwu.github.io/mcp-lightcast/skills/) through the MCP skills extension. Each one guides an assistant through a common task: Core LMI analysis, role profiles, career transitions, regional demand briefs, skills from text, and access and quota checks.
+The server also serves eleven [analysis skills](https://lawwu.github.io/mcp-lightcast/skills/) through the MCP skills extension. Each one guides an assistant through a common task: role and employer profiles, demand briefs, talent supply and demand, pay, occupation outlook, career transitions, training program alignment, skills from text, Core LMI analysis, and access and quota checks.
 
 ## Core LMI support
 

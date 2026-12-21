@@ -2,11 +2,9 @@
 
 from datetime import UTC, datetime
 from importlib.metadata import version
-from pathlib import Path
 
 from fastmcp import FastMCP
 from fastmcp.server.auth import AuthProvider
-from fastmcp.skills.provider import SkillsDirectoryProvider
 from mcp.types import Icon
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
@@ -17,6 +15,7 @@ from .icon import ICON_DATA_URI
 from .landing_page import HEADERS as LANDING_PAGE_HEADERS
 from .landing_page import render_landing_page
 from .settings import get_server_settings
+from .skill_catalog import add_skills
 from .tools.automation_index_tools import register_automation_index_tools
 from .tools.classification_tools import register_classification_tools
 from .tools.companies_tools import register_companies_tools
@@ -40,8 +39,6 @@ from .tools.similarity_tools import register_similarity_tools
 from .tools.skills_tools import register_skills_tools
 from .tools.titles_tools import register_titles_tools
 from .tools.workflow_tools import register_workflow_tools
-
-SKILLS_DIR = Path(__file__).parent / "skills"
 
 
 def create_server(
@@ -101,7 +98,7 @@ def create_server(
         register(mcp)
     # Workflow guidance served over the MCP skills extension. Skills are read once,
     # here; an invalid SKILL.md stops the server from starting.
-    mcp.add_provider(SkillsDirectoryProvider(SKILLS_DIR))
+    add_skills(mcp)
 
     @mcp.custom_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
     async def http_health(request: Request) -> JSONResponse:

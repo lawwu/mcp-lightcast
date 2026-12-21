@@ -21,14 +21,14 @@ specialized occupation ID that fits best. If two candidates are close, ask the
 user which one they mean.
 
 Both IDs must come from the same taxonomy (`lotspecocc`, `lotocc`, `soc` or
-`onet`) and the same LOT version. Call `get_pathways_metadata` once to confirm
-the dimensions, nations, categories and versions the account supports. Never
-mix a SOC code with a LOT ID.
+`onet`) and the same LOT version. Call `get_api_metadata` with `api: "pathways"`
+once to confirm the dimensions, nations, categories and versions the account
+supports. Never mix a SOC code with a LOT ID.
 
 ## 2. No target yet: suggest next steps
 
 Call `get_career_next_steps` with the current occupation ID and the matching
-`dimension`. Use `categories` only with values from `get_pathways_metadata`.
+`dimension`. Use `categories` only with values from the pathways metadata.
 Show the top 5 to 10 options with their scores, and ask which ones to explore
 before going further.
 
@@ -50,20 +50,31 @@ instead, and say the results are related skills rather than scored matches.
 
 ## 4. Pay and demand
 
-Call `get_occupation_benchmark` for both occupations with the same
-`dimension`, `metrics: ["salary", "demand"]` and region. Check
-`get_benchmark_metadata` for valid dataset names and regions. Read `warnings`:
-a dataset can be unavailable even when the call succeeds. Compare like with
-like, for example median with median, in the same region.
+Call `get_occupation_benchmark` for both occupations with the same `dimension`,
+`metrics: ["salary", "demand"]` and region. Check `get_api_metadata` with
+`api: "benchmark"` for valid dataset names and regions. Read `warnings`: a
+dataset can be unavailable even when the call succeeds. Compare like with like,
+for example median with median, in the same region.
 
-## 5. Write the plan
+For pay by place or experience, use the pay-analysis skill.
+
+## 5. Is the target worth it? (optional)
+
+- **Outlook:** `get_projected_occupation_growth` for both occupations with the
+  same `dimension` (`lotocc` or `lotspecocc`) and `state`. For automation risk
+  and changing skills, use the occupation-outlook skill.
+- **Which gaps to close first:** `get_salary_boosting_skills` for the target
+  occupation. Gap skills that appear in this list, matched by ID, are associated
+  with higher pay there. It returns no amounts, so don't promise a raise.
+
+## 6. Write the plan
 
 - **Starting point and goal:** each occupation name and ID, with the taxonomy
   and version.
 - **Skills to build:** grouped as first steps (largest gap that the person's
   related skills support), then next, then later. Keep the tool's scores beside
   each skill.
-- **Pay and demand:** source and region, plus any warnings.
+- **Pay, demand and outlook:** source, region and horizon, plus any warnings.
 - **Caveats:** scores are model outputs, and anything partial or unavailable
   is named.
 

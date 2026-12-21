@@ -20,8 +20,8 @@ associated with each, in one call.
 
 - Use `max_occupations` of 3 and `max_skills_per_occupation` of 10 to 15 unless
   the user wants more.
-- To keep only one skill type, pass `skill_type` (`ST1` specialized, `ST2`
-  common, `ST3` certifications, or a comma-separated list). Then use the list as
+- To keep only some skill types, pass a list such as `skill_types: ["ST1"]`
+  (`ST1` specialized, `ST2` common, `ST3` certifications). Then use the list as
   filtered only if `workflow_metadata.skill_type_filter` is `applied`. If it is
   `unavailable`, the skills are unfiltered: say so.
 
@@ -52,19 +52,31 @@ the text, each with its source. Compare them with step 1:
 Extraction finds mentions. It doesn't infer what the role needs, so don't
 describe mentioned skills as the role's full requirements.
 
-## 3. Pay and demand (optional)
+## 3. What defines the role (optional)
 
-- **Benchmark.** Call `get_benchmark_metadata` once to see which datasets the
-  account has. Then call `get_occupation_benchmark` with an occupation ID from
-  step 1, `dimension: "lotspecocc"` for a specialized occupation (`lotocc` for
-  a LOT occupation), the datasets you need such as `["salary", "demand"]`, and
-  `region: {"nation": "us"}` unless the user names a region the metadata lists.
-  Read the top-level `warnings`: a dataset can be unavailable even when the call
-  succeeds. Never pass a SOC code here.
+Step 1 ranks skills by similarity. To see which skills matter most and why, call
+`get_occupation_ddn_skills` with the occupation ID and
+`dimension: "lotspecocc"`. Defining skills are core to the role, distinguishing
+skills set it apart from similar roles, and necessary skills are the expected
+baseline. Set `job_seniority` to `1`, `2` or `3` for a junior, intermediate or
+senior role. This model needs its own license; without it, use step 1 alone.
+
+## 4. Pay and demand (optional)
+
+- **Benchmark.** Call `get_api_metadata` with `api: "benchmark"` once to see
+  which datasets the account has. Then call `get_occupation_benchmark` with an
+  occupation ID from step 1, `dimension: "lotspecocc"` for a specialized
+  occupation (`lotocc` for a LOT occupation), the datasets you need such as
+  `metrics: ["salary", "demand"]`, and `region: {"nation": "us"}` unless the
+  user names a region the metadata lists. Read the top-level `warnings`: a
+  dataset can be unavailable even when the call succeeds. Never pass a SOC code
+  here.
 - **Current postings.** Call `get_posting_statistics` with
   `filters: {"when": "active", "title": ["<normalized title ID>"]}`, plus any
   location filter, and `metrics: ["unique_postings", "median_salary"]`. For
   anything beyond a quick count, use the regional-demand-brief skill.
+- **Pay in detail.** For pay by place, experience or percentile, use the
+  pay-analysis skill.
 
 ## Rules
 
