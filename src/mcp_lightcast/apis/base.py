@@ -213,6 +213,11 @@ class BaseLightcastClient:
         "postings_global": "postings:global",
         "compensation": "emsiauth",
         "profiles_us": "profiles:us",
+        "profiles_ca": "profiles:ca",
+        "profiles_global": "profiles:global",
+        "ddn": "ddn",
+        "automation_index": "automation-index",
+        "occupational_earnings": "occearn",
         "projected_skill_growth": "projected-skill-growth",
         "salary_boosting_skills": "salary-boosting-skills",
         "projected_occupation_growth": "projected-occupation-growth",
@@ -231,6 +236,10 @@ class BaseLightcastClient:
         "compensation": "comp",
         "companies": "companies",
         "profiles_us": "profiles",
+        "profiles_ca": "ca-profiles",
+        "profiles_global": "global-profiles",
+        "ddn": "ddn",
+        "automation_index": "automation-index",
         "projected_skill_growth": "projected-skill-growth",
         "salary_boosting_skills": "salary-boosting-skills",
         "projected_occupation_growth": "projected-occupation-growth",
@@ -245,6 +254,8 @@ class BaseLightcastClient:
             self.base_url = self.config.classification_url.rstrip("/")
         elif api_name == "core_lmi":
             self.base_url = self.config.core_lmi_url.rstrip("/")
+        elif api_name == "occupational_earnings":
+            self.base_url = self.config.occupational_earnings_url.rstrip("/")
         elif api_name in self.API_PATHS:
             self.base_url += "/" + self.API_PATHS[api_name]
         self.required_scope = self.config.api_scopes.get(

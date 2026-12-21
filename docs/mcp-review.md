@@ -67,7 +67,7 @@ No shared result cache is enabled. Core LMI availability and responses are accou
 
 - Add OAuth-based inbound authentication when moving from local use to a shared hosted server.
 - Add resource templates or reusable prompts when a concrete client workflow needs them. The five Core LMI tools currently provide discovery and queries to clients that only support tools.
-- Consider tool search if the catalog grows substantially. The current 49-tool catalog is kept explicit and stable.
+- Consider tool search if the catalog grows substantially. The current 54-tool catalog is kept explicit and stable.
 - Add long-running task support only if queries outgrow the current bounded request model.
 
 ## Sources

@@ -1,4 +1,4 @@
-"""US Profiles API, aggregate endpoints only.
+"""US, Canada and Global Profiles APIs, aggregate endpoints only.
 
 Only ``/meta``, ``/totals`` and ``/rankings/{facet}`` are implemented: they
 return counts and rankings. Search, samples and single-profile retrieval return
@@ -8,8 +8,9 @@ records about individual people and are deliberately not exposed.
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from .base import BaseLightcastClient, response_data, segment
+from .base import BaseLightcastClient, InvalidArgument, response_data, segment
 
+ProfilesNation = Literal["us", "ca", "global"]
 ProfilesMetric = Literal[
     "profiles",
     "unique_schools",
@@ -27,11 +28,28 @@ ProfilesRankingMetric = Literal[
     "significance",
     "estimated_wage_p50",
 ]
+API_NAMES: dict[str, str] = {
+    "us": "profiles_us",
+    "ca": "profiles_ca",
+    "global": "profiles_global",
+}
+# The Canada and Global definitions omit estimated wages from totals and ranks.
+US_ONLY_METRICS = frozenset({"estimated_wage_p50"})
 
 
 class ProfilesAPIClient(BaseLightcastClient):
-    def __init__(self) -> None:
-        super().__init__("profiles_us")
+    def __init__(self, nation: ProfilesNation = "us") -> None:
+        if nation not in API_NAMES:
+            raise ValueError(f"Unknown profiles nation {nation!r}.")
+        self.nation = nation
+        super().__init__(API_NAMES[nation])
+
+    def _check_metrics(self, metrics: Sequence[str]) -> None:
+        unsupported = sorted(set(metrics) & US_ONLY_METRICS)
+        if unsupported and self.nation != "us":
+            raise InvalidArgument(
+                f"{', '.join(unsupported)} is available for US profiles only."
+            )
 
     async def get_api_metadata(self) -> dict[str, Any]:
         """Facets, filters, metrics, taxonomies and the earliest available year."""
@@ -40,9 +58,9 @@ class ProfilesAPIClient(BaseLightcastClient):
     async def get_totals(
         self, filters: dict[str, Any], metrics: Sequence[str] | None = None
     ) -> dict[str, Any]:
-        return await self.post(
-            "totals", data={"filter": filters, "metrics": list(metrics or ["profiles"])}
-        )
+        metrics = list(metrics or ["profiles"])
+        self._check_metrics(metrics)
+        return await self.post("totals", data={"filter": filters, "metrics": metrics})
 
     async def get_rankings(
         self,
@@ -51,6 +69,7 @@ class ProfilesAPIClient(BaseLightcastClient):
         limit: int = 10,
         by: str = "profiles",
     ) -> dict[str, Any]:
+        self._check_metrics([by])
         return await self.post(
             f"rankings/{segment(facet)}",
             data={"filter": filters, "rank": {"by": by, "limit": limit}},
