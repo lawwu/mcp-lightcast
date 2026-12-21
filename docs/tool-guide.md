@@ -48,10 +48,21 @@ The Similarity API returns model scores and can return warnings when evidence is
 | How many matching postings exist? | [`get_posting_statistics`](reference/tools.md#get_posting_statistics) |
 | What are the top skills or employers? | [`get_posting_rankings`](reference/tools.md#get_posting_rankings) |
 | What does an occupation’s salary or demand look like? | [`get_occupation_benchmark`](reference/tools.md#get_occupation_benchmark) |
+| Which UK, Canadian, or global postings match these filters? | [`search_international_job_postings`](reference/tools.md#search_international_job_postings) |
+| How many postings, or which top skills and employers, outside the US? | [`get_international_posting_statistics`](reference/tools.md#get_international_posting_statistics), [`get_international_posting_rankings`](reference/tools.md#get_international_posting_rankings) |
+| Which ID does a UK, Canadian, or global filter expect? | [`search_international_posting_taxonomy`](reference/tools.md#search_international_posting_taxonomy) |
+| What does this occupation pay here, and with this much experience? | [`estimate_compensation`](reference/tools.md#estimate_compensation), [`estimate_compensation_by_experience`](reference/tools.md#estimate_compensation_by_experience) |
+| How does pay compare across metro areas? | [`compare_compensation_by_msa`](reference/tools.md#compare_compensation_by_msa) |
+| Which company is this raw employer name? | [`search_companies`](reference/tools.md#search_companies), [`normalize_company_name`](reference/tools.md#normalize_company_name) |
+| How many people have this profile, and what are their top skills or employers? | [`get_profile_statistics`](reference/tools.md#get_profile_statistics), [`get_profile_rankings`](reference/tools.md#get_profile_rankings) |
 
 </div>
 
-Use [`get_postings_metadata`](reference/tools.md#get_postings_metadata) to discover supported filters and metrics. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
+Use [`get_postings_metadata`](reference/tools.md#get_postings_metadata) to discover supported filters and metrics. UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first. Each nation needs its own license and scope.
+
+Compensation estimates need Lightcast title IDs or SOC codes. Set at most one region: `state`, `msa`, or `counties`. Without one, the estimate is national. Find MSA and county codes with [`search_compensation_geographies`](reference/tools.md#search_compensation_geographies). When there is too little data, the service returns HTTP 400 rather than a number. A `null` median in an MSA comparison means the area has too little employment to report. It never means zero pay.
+
+US Profiles tools return only counts and rankings. They never return a person's profile. Company normalization is quota-limited; the base tier allows 10 requests a year. Search the company library first when a name is close enough. See [API coverage](api-coverage.md) for scopes and skipped families. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
 
 ## Combined workflows
 
@@ -61,7 +72,7 @@ Use [`get_postings_metadata`](reference/tools.md#get_postings_metadata) to disco
 
 [`normalize_title_and_extract_skills`](reference/tools.md#normalize_title_and_extract_skills) uses Classification for both normalization and extraction. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 37 tools.
+See the [complete input schemas](reference/tools.md) for all 52 tools.
 
 ## Core LMI
 

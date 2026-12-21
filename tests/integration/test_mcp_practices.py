@@ -21,7 +21,7 @@ async def test_both_protocol_eras_and_stable_catalog(mode, version):
         assert client.server_info.version == package_version("mcp-lightcast")
         assert "Core LMI" in client.instructions
     assert [t.name for t in first] == [t.name for t in second]
-    assert len(first) == 37
+    assert len(first) == 52
     assert all(
         t.annotations.read_only_hint and t.annotations.idempotent_hint for t in first
     )

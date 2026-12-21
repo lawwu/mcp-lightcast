@@ -145,7 +145,7 @@ async def test_mcp_round_trip_through_tls_proxy(proxy_stack, prefix, mode, proto
     async with Client(transport, mode=mode, timeout=15) as client:
         assert client.protocol_version == protocol
         tools = await client.list_tools()
-        assert len(tools) == 37
+        assert len(tools) == 52
         assert "query_core_lmi" in {tool.name for tool in tools}
         info = await client.read_resource("lightcast://server/info")
         assert "Core LMI (Agnitio)" in json.loads(info[0].text)["supported_apis"]

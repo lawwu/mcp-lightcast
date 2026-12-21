@@ -14,9 +14,15 @@ from .landing_page import HEADERS as LANDING_PAGE_HEADERS
 from .landing_page import render_landing_page
 from .settings import get_server_settings
 from .tools.classification_tools import register_classification_tools
+from .tools.companies_tools import register_companies_tools
+from .tools.compensation_tools import register_compensation_tools
 from .tools.core_lmi_tools import register_core_lmi_tools
+from .tools.international_postings_tools import (
+    register_international_postings_tools,
+)
 from .tools.job_postings_tools import register_job_postings_tools
 from .tools.occupation_benchmark_tools import register_occupation_benchmark_tools
+from .tools.profiles_tools import register_profiles_tools
 from .tools.similarity_tools import register_similarity_tools
 from .tools.skills_tools import register_skills_tools
 from .tools.titles_tools import register_titles_tools
@@ -56,6 +62,10 @@ def create_server(
         register_occupation_benchmark_tools,
         register_similarity_tools,
         register_workflow_tools,
+        register_international_postings_tools,
+        register_compensation_tools,
+        register_companies_tools,
+        register_profiles_tools,
     ):
         register(mcp)
 
@@ -89,6 +99,10 @@ def create_server(
                 "Career Pathways",
                 "US Job Postings",
                 "Core LMI (Agnitio)",
+                "UK, Canada and Global Job Postings",
+                "Compensation",
+                "Companies",
+                "US Profiles (aggregates)",
             ],
             "documentation": "https://lawwu.github.io/mcp-lightcast/",
             "authentication": "OAuth2 client credentials",

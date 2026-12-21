@@ -208,6 +208,11 @@ class BaseLightcastClient:
         "occupation_benchmark": "occupation-benchmark",
         "career_pathways": "career-pathways",
         "job_postings": "postings:us",
+        "postings_uk": "postings:uk",
+        "postings_ca": "postings:ca",
+        "postings_global": "postings:global",
+        "compensation": "emsiauth",
+        "profiles_us": "profiles:us",
         "core_lmi": "agnitio",
     }
     API_PATHS = {
@@ -217,6 +222,12 @@ class BaseLightcastClient:
         "occupation_benchmark": "occupation-benchmark",
         "career_pathways": "career-pathways",
         "job_postings": "jpa",
+        "postings_uk": "uk-jpa",
+        "postings_ca": "ca-jpa",
+        "postings_global": "global-postings",
+        "compensation": "comp",
+        "companies": "companies",
+        "profiles_us": "profiles",
     }
 
     def __init__(self, api_name: str | None = None) -> None:
