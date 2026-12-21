@@ -14,8 +14,17 @@ from mcp.shared.exceptions import MCPError
 
 from mcp_lightcast.apis.career_pathways import CareerPathwaysAPIClient
 from mcp_lightcast.apis.classification import ClassificationAPIClient
+from mcp_lightcast.apis.companies import CompaniesAPIClient
+from mcp_lightcast.apis.compensation import CompensationAPIClient
+from mcp_lightcast.apis.international_postings import InternationalPostingsAPIClient
 from mcp_lightcast.apis.job_postings import JobPostingsAPIClient
 from mcp_lightcast.apis.occupation_benchmark import OccupationBenchmarkAPIClient
+from mcp_lightcast.apis.profiles import ProfilesAPIClient
+from mcp_lightcast.apis.projected_occupation_growth import (
+    ProjectedOccupationGrowthAPIClient,
+)
+from mcp_lightcast.apis.projected_skill_growth import ProjectedSkillGrowthAPIClient
+from mcp_lightcast.apis.salary_boosting_skills import SalaryBoostingSkillsAPIClient
 from mcp_lightcast.apis.similarity import SimilarityAPIClient
 from mcp_lightcast.apis.skills import SkillsAPIClient
 from mcp_lightcast.apis.titles import TitlesAPIClient
@@ -87,6 +96,8 @@ async def test_invalid_list_cursor_is_rejected():
 def _metadata_answer(request: httpx.Request) -> httpx.Response:
     if request.url.path == "/classifications":
         return httpx.Response(200, json={"data": [{"release": "2026.11"}]})
+    if request.url.path.startswith("/comp/"):
+        return httpx.Response(200, json=request.url.path.rsplit("/", 1)[-1])
     return httpx.Response(200, json={"data": {"api": request.url.host}})
 
 
@@ -100,7 +111,26 @@ DIRECT = {
     "similarity": lambda: _call(SimilarityAPIClient, "get_api_metadata"),
     "benchmark": lambda: _call(OccupationBenchmarkAPIClient, "get_api_metadata"),
     "pathways": lambda: _call(CareerPathwaysAPIClient, "get_api_metadata"),
+    "postings_uk": lambda: _call(_nation("uk"), "get_api_metadata"),
+    "postings_ca": lambda: _call(_nation("ca"), "get_api_metadata"),
+    "postings_global": lambda: _call(_nation("global"), "get_api_metadata"),
+    "compensation": lambda: _call(CompensationAPIClient, "get_api_metadata"),
+    "companies": lambda: _call(CompaniesAPIClient, "get_api_metadata", "latest"),
+    "profiles": lambda: _call(ProfilesAPIClient, "get_api_metadata"),
+    "projected_skill_growth": lambda: _call(
+        ProjectedSkillGrowthAPIClient, "get_api_metadata"
+    ),
+    "projected_occupation_growth": lambda: _call(
+        ProjectedOccupationGrowthAPIClient, "get_api_metadata"
+    ),
+    "salary_boosting_skills": lambda: _call(
+        SalaryBoostingSkillsAPIClient, "get_api_metadata"
+    ),
 }
+
+
+def _nation(nation):
+    return lambda: InternationalPostingsAPIClient(nation)
 
 
 async def _call(client_type, method, *args):
