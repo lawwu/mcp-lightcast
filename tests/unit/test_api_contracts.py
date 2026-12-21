@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from fastmcp import Client
 
 from mcp_lightcast.apis.career_pathways import CareerPathwaysAPIClient
 from mcp_lightcast.apis.classification import ClassificationAPIClient
@@ -10,6 +11,7 @@ from mcp_lightcast.apis.job_postings import JobPostingsAPIClient
 from mcp_lightcast.apis.occupation_benchmark import OccupationBenchmarkAPIClient
 from mcp_lightcast.apis.similarity import SimilarityAPIClient
 from mcp_lightcast.apis.skills import SkillsAPIClient
+from mcp_lightcast.server import mcp
 
 
 async def test_skills_filters_retrieve_related_limit(api_mock):
@@ -171,3 +173,50 @@ async def test_valid_posting_dates_keep_original_precision(api_mock, start, end)
     async with JobPostingsAPIClient() as client:
         await client.get_postings_summary(filters)
     assert json.loads(api_mock.get_request().content)["filter"] == filters
+
+
+async def test_us_posting_taxonomy_search_contract(api_mock):
+    company = {"id": "NC-synthetic", "name": "Example Corp", "score": 8.4}
+    api_mock.add_response(json={"data": [company], "warnings": ["sparse"]})
+    api_mock.add_response(json={"data": []})
+    async with JobPostingsAPIClient() as client:
+        result = await client.search_taxonomy("company", "exam", 4)
+        await client.search_taxonomy("state")
+    assert result == {"data": [company], "warnings": ["sparse"]}
+    search, listing = api_mock.get_requests()
+    assert (search.method, search.url.path) == ("GET", "/jpa/taxonomies/company")
+    assert dict(search.url.params) == {"q": "exam", "limit": "4"}
+    # Without a query the service lists entries; an empty q must not be sent.
+    assert dict(listing.url.params) == {"limit": "10"}
+    assert search.headers["Authorization"].startswith("Bearer test-postings:us-")
+
+
+async def test_us_posting_taxonomy_tool(api_mock):
+    api_mock.add_response(json={"data": [{"id": "NC-synthetic", "name": "Example"}]})
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "search_posting_taxonomy", {"facet": "company", "query": "Example"}
+        )
+    assert result.structured_content["data"][0]["id"] == "NC-synthetic"
+    assert api_mock.get_requests()[-1].url.path == "/jpa/taxonomies/company"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "hint"),
+    [
+        ({"facet": " "}, "facet"),
+        ({"facet": "company", "query": ""}, "query"),
+        ({"facet": "company", "limit": 101}, "limit"),
+        ({"query": "Example"}, "facet"),
+    ],
+)
+async def test_us_posting_taxonomy_rejects_invalid_input_before_oauth(
+    httpx_mock, arguments, hint
+):
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "search_posting_taxonomy", arguments, raise_on_error=False
+        )
+    assert result.is_error
+    assert hint in result.content[0].text
+    assert not httpx_mock.get_requests()

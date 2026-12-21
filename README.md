@@ -4,7 +4,7 @@
 
 [Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.6.1/) · [v0.6.1 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.6.1)
 
-54 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Defining, Distinguishing & Necessary Skills, Occupation Automation Index, Occupational Earnings, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US, Canada, and Global Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
+55 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Defining, Distinguishing & Necessary Skills, Occupation Automation Index, Occupational Earnings, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US, Canada, and Global Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
 ## Install v0.6.1
 
@@ -92,7 +92,7 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 | Normalize job titles | `search_job_titles`, `normalize_job_title`, `get_job_title_details` |
 | Classify and map occupations | `classify_occupation`, `list_taxonomy_mappings`, `map_taxonomy_concepts` |
 | Compare skills and careers | `query_similarity`, `get_career_next_steps`, `get_career_skill_gap` |
-| Investigate demand and pay | `search_job_postings`, `get_posting_statistics`, `get_posting_rankings`, `get_occupation_benchmark` |
+| Investigate demand and pay | `search_posting_taxonomy`, `search_job_postings`, `get_posting_statistics`, `get_posting_rankings`, `get_occupation_benchmark` |
 | Explore employment, wages, and education | Core LMI tools below |
 | Investigate demand outside the US | `search_international_job_postings`, `get_international_posting_statistics`, `get_international_posting_rankings`, `get_international_job_posting`, `search_international_posting_taxonomy` |
 | Estimate salaries | `estimate_compensation`, `estimate_compensation_by_experience`, `compare_compensation_by_msa`, `search_compensation_geographies` |

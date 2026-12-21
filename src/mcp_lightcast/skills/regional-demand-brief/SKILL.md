@@ -35,9 +35,10 @@ Call `get_api_metadata` with that `api` value first. Use it to:
 
 Use Lightcast IDs for the role where you can. Get a title ID from
 `normalize_job_title` or `search_job_titles`, or a skill ID from
-`search_skills`, rather than free text. Outside the US, get place, title and
-company values from `search_international_posting_taxonomy`, because the IDs can
-differ by nation. Never guess an ID.
+`search_skills`, rather than free text. Get US place and company values from
+`search_posting_taxonomy`, because names must match exactly. Outside the US, get
+place, title and company values from `search_international_posting_taxonomy`,
+because the IDs can differ by nation. Never guess an ID.
 
 ## 2. Choose the period
 

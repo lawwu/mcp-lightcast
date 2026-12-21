@@ -29,26 +29,19 @@ different code that starts with `NC`. The `company_v2` filter belongs to
 another library, so don't put the ID there either.
 
 `company_name` filters need an exact match, including capitals and
-punctuation, and the name can differ from the library's. Confirm it first:
+punctuation, and the name can differ from the library's. Look it up first:
 
-1. **US postings:** call `get_posting_statistics` with
-   `filters: {"when": "active", "company_name": ["<library name>"]}`. A count
-   above zero confirms the name.
-2. **If the count is zero,** the name may be wrong or the employer may have no
-   open postings. Try a past period in `when`. Then call `get_posting_rankings`
-   with `facet: "company_name"`, filtered to a place or role where the employer
-   is likely to hire, and look for its exact name. If you still can't find it,
-   say so. Zero results for an unconfirmed name isn't evidence that the company
-   isn't hiring.
-3. **UK, Canada or global postings:** call
-   `search_international_posting_taxonomy` with `facet: "company"` and the name
-   as `query`. It returns the ID and name that nation's filters accept.
-4. **Profiles:** confirm the name again with `get_profile_statistics`. Don't
-   assume that a name found in postings also matches there.
-
-To get the code for a confirmed name, rank `facet: "company"` with that
-`company_name` filter. If a code comes back, use it in the `company` filter.
-Otherwise keep the exact name.
+1. **US postings:** call `search_posting_taxonomy` with `facet: "company"` and
+   the name as `query`. Use the returned `id` in the `company` filter, or the
+   exact `name` in `company_name`.
+2. **UK, Canada or global postings:** do the same with
+   `search_international_posting_taxonomy` and the right `nation`. Look the
+   employer up again for each nation.
+3. **If nothing matches,** try a shorter or former name. If several entries
+   match, ask which one the user means. If you still can't find the employer,
+   say so instead of reporting that it isn't hiring.
+4. **Profiles:** confirm the exact name with `get_profile_statistics`. Don't
+   assume that a name or code found in postings also matches there.
 
 ## 3. Hiring activity
 

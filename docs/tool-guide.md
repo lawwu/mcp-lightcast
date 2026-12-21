@@ -53,6 +53,7 @@ Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills 
 | Your question | Tool |
 | --- | --- |
 | Which US postings match these filters? | [`search_job_postings`](reference/tools.md#search_job_postings) |
+| Which ID or exact name does a US posting filter expect? | [`search_posting_taxonomy`](reference/tools.md#search_posting_taxonomy) |
 | How many matching postings exist? | [`get_posting_statistics`](reference/tools.md#get_posting_statistics) |
 | What are the top skills or employers? | [`get_posting_rankings`](reference/tools.md#get_posting_rankings) |
 | What does an occupation’s salary or demand look like? | [`get_occupation_benchmark`](reference/tools.md#get_occupation_benchmark) |
@@ -68,7 +69,7 @@ Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills 
 
 </div>
 
-Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first with `api: "postings_uk"`, `"postings_ca"`, or `"postings_global"`. Each nation needs its own license and scope.
+Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. Name filters such as `company_name` need an exact match, so find the name or ID first with [`search_posting_taxonomy`](reference/tools.md#search_posting_taxonomy). UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first with `api: "postings_uk"`, `"postings_ca"`, or `"postings_global"`. Each nation needs its own license and scope.
 
 Compensation estimates need Lightcast title IDs or SOC codes. Set at most one region: `state`, `msa`, or `counties`. Without one, the estimate is national. Find MSA and county codes with [`search_compensation_geographies`](reference/tools.md#search_compensation_geographies). When there is too little data, the service returns HTTP 400 rather than a number. A `null` median in an MSA comparison means the area has too little employment to report. It never means zero pay.
 
@@ -82,7 +83,7 @@ Profile tools take a `nation` (`us`, `ca`, or `global`) and return only counts a
 
 [`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 54 tools.
+See the [complete input schemas](reference/tools.md) for all 55 tools.
 
 ## Core LMI
 

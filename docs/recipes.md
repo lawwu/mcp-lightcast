@@ -88,6 +88,8 @@ Tool: `get_posting_statistics`
 }
 ```
 
+Names must match exactly. Find a city, title or company, with its ID, using `search_posting_taxonomy`, for example `{"facet": "city", "query": "Seattle"}`.
+
 The `when` filter is required. Use `"active"` for current postings or an object with `start` and `end` months for a bounded study. Confirm available months with `get_api_metadata` and `api: "postings"`. The native filter contract is documented in [US Job Postings](https://docs.lightcast.io/lightcast-api/reference/jpa_post_totals).
 
 ## Call through Python

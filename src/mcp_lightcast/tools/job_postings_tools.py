@@ -15,7 +15,8 @@ Filters = Annotated[
             'Native US posting filters. when is required: "active" or '
             '{"start": "YYYY-MM[-DD]", "end": "YYYY-MM[-DD]"}. Add other filter '
             "fields from get_api_metadata(api='postings') as lists of values, e.g. "
-            '{"when": "active", "city_name": ["Seattle, WA"]}.'
+            '{"when": "active", "city_name": ["Seattle, WA"]}. '
+            "Names must match exactly; search_posting_taxonomy finds them and their IDs."
         )
     ),
 ]
@@ -86,3 +87,23 @@ def register_job_postings_tools(mcp: FastMCP) -> None:
             return await client.get_rankings(
                 facet, filters.model_dump(exclude_unset=True), limit
             )
+
+    @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
+    async def search_posting_taxonomy(
+        facet: Annotated[
+            Text,
+            Field(
+                description="Taxonomy to search: a posting filter's plain name, without _name, e.g. company, title, skills, city, msa, state, soc5 or lot_specialized_occupation."
+            ),
+        ],
+        query: Annotated[
+            Text | None,
+            Field(
+                description="Whole or partial name to search for. Omit to list the first entries."
+            ),
+        ] = None,
+        limit: Limit = 10,
+    ) -> dict[str, Any]:
+        """Find the IDs and exact names US posting filters accept, such as an employer's company code. Pass an id to the facet's filter (company) or a name to its _name filter (company_name)."""
+        async with JobPostingsAPIClient() as client:
+            return await client.search_taxonomy(facet, query, limit)

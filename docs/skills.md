@@ -7,8 +7,8 @@ Skills are served through the MCP skills extension (`io.modelcontextprotocol/ski
 | Skill | Use it for | Main tools |
 | --- | --- | --- |
 | `role-profile` | What a job title maps to, its typical, defining and posted skills, pay and demand | `normalize_title_and_get_skills`, `classify_occupation`, `get_occupation_ddn_skills`, `analyze_job_posting_skills`, `get_occupation_benchmark` |
-| `employer-profile` | What a company is hiring for, what it advertises, its workforce, and how it compares with a competitor | `search_companies`, `get_posting_statistics`, `get_posting_rankings`, `get_profile_statistics`, `get_profile_rankings` |
-| `regional-demand-brief` | Posting volume, top employers and skills, advertised pay and change over time in the US, UK, Canada or worldwide | `get_posting_statistics`, `get_posting_rankings` and their international versions |
+| `employer-profile` | What a company is hiring for, what it advertises, its workforce, and how it compares with a competitor | `search_companies`, `search_posting_taxonomy`, `get_posting_statistics`, `get_posting_rankings`, `get_profile_statistics`, `get_profile_rankings` |
+| `regional-demand-brief` | Posting volume, top employers and skills, advertised pay and change over time in the US, UK, Canada or worldwide | `search_posting_taxonomy`, `get_posting_statistics`, `get_posting_rankings` and their international versions |
 | `talent-supply-demand` | How hard a role is to hire for, which places have more talent per opening, and who competes for it | `get_posting_statistics`, `get_profile_statistics`, `get_profile_rankings` |
 | `pay-analysis` | What a job pays by place, experience or percentile, and which skills go with higher pay | `estimate_compensation`, `compare_compensation_by_msa`, `get_occupation_wage_percentiles`, `get_salary_boosting_skills` |
 | `occupation-outlook` | Projected employment growth, automation risk and changing skills | `get_projected_occupation_growth`, `get_occupation_automation_index`, `get_projected_skill_growth` |
