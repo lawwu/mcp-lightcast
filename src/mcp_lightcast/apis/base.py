@@ -213,6 +213,8 @@ class BaseLightcastClient:
         "postings_global": "postings:global",
         "compensation": "emsiauth",
         "profiles_us": "profiles:us",
+        "projected_skill_growth": "projected-skill-growth",
+        "salary_boosting_skills": "salary-boosting-skills",
         "core_lmi": "agnitio",
     }
     API_PATHS = {
@@ -228,6 +230,8 @@ class BaseLightcastClient:
         "compensation": "comp",
         "companies": "companies",
         "profiles_us": "profiles",
+        "projected_skill_growth": "projected-skill-growth",
+        "salary_boosting_skills": "salary-boosting-skills",
     }
 
     def __init__(self, api_name: str | None = None) -> None:

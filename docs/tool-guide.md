@@ -30,6 +30,8 @@ Extraction finds mentions in text. It does not tell you everything a person with
 | Which LOT occupations fit a title and description? | [`classify_occupation`](reference/tools.md#classify_occupation) |
 | How do IDs map between taxonomies? | [`list_taxonomy_mappings`](reference/tools.md#list_taxonomy_mappings), then [`map_taxonomy_concepts`](reference/tools.md#map_taxonomy_concepts) |
 | Which skills are associated with this occupation? | [`query_similarity`](reference/tools.md#query_similarity) with `lotspecocc-skill` |
+| Will demand for this skill grow over the next two years? | [`get_projected_skill_growth`](reference/tools.md#get_projected_skill_growth) |
+| Which skills are associated with higher pay in this occupation? | [`get_salary_boosting_skills`](reference/tools.md#get_salary_boosting_skills) |
 | Which occupations are similar? | [`query_similarity`](reference/tools.md#query_similarity) with `soc`, `onet`, or `lotocc` |
 | What could be a next career step? | [`get_career_next_steps`](reference/tools.md#get_career_next_steps) |
 | What is the skill gap between two occupations? | [`get_career_skill_gap`](reference/tools.md#get_career_skill_gap) |
@@ -37,6 +39,8 @@ Extraction finds mentions in text. It does not tell you everything a person with
 </div>
 
 The Similarity API returns model scores and can return warnings when evidence is insufficient. Its scores are model outputs, not guarantees of an individual’s career outcome. See [Lightcast’s model documentation](https://docs.lightcast.io/lightcast-api/reference/overview-similarity).
+
+Projected Skill Growth and Salary Boosting Skills are model outputs as well, and each needs its own scope. A skill growth projection covers two years and can be narrowed to one LOT specialized occupation. Salary boosting skills take an occupation code as SOC, O*NET, LOT occupation, or LOT specialized occupation, and the code's format is checked before any request. Both services return a warning, not a number or a skill list, when a valid ID has too little data.
 
 ## Labor-market data
 
@@ -72,7 +76,7 @@ US Profiles tools return only counts and rankings. They never return a person's 
 
 [`normalize_title_and_extract_skills`](reference/tools.md#normalize_title_and_extract_skills) uses Classification for both normalization and extraction. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 52 tools.
+See the [complete input schemas](reference/tools.md) for all 54 tools.
 
 ## Core LMI
 

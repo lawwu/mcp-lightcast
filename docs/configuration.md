@@ -34,6 +34,8 @@ The installed package and repository checkout use the same configuration. Proces
 | Compensation | `emsiauth` |
 | Companies | `LIGHTCAST_OAUTH_SCOPE` |
 | US Profiles | `profiles:us` |
+| Projected Skill Growth | `projected-skill-growth` |
+| Salary Boosting Skills | `salary-boosting-skills` |
 | Core LMI | `agnitio` |
 
 For an account assigned `lightcast_open` for Classification:
@@ -42,7 +44,7 @@ For an account assigned `lightcast_open` for Classification:
 LIGHTCAST_API_SCOPES={"classification":"lightcast_open"}
 ```
 
-Override keys for the newer families are `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, and `profiles_us`. The [API coverage](api-coverage.md) page explains the Canada postings scope, where Lightcast's documents disagree.
+Override keys for the newer families are `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles_us`, `projected_skill_growth`, and `salary_boosting_skills`. The [API coverage](api-coverage.md) page explains the Canada postings scope, where Lightcast's documents disagree.
 
 Tokens are cached separately for each credential pair, OAuth endpoint, and requested scope. A successful token request does not establish entitlement to every endpoint. Normalization, extraction, postings, and premium datasets may have additional permissions or quotas. See [Lightcast authentication](https://docs.lightcast.io/lightcast-api/docs/authentication-guide).
 

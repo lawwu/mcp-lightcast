@@ -9,6 +9,8 @@ from .international_postings import InternationalPostingsAPIClient
 from .job_postings import JobPostingsAPIClient
 from .occupation_benchmark import OccupationBenchmarkAPIClient
 from .profiles import ProfilesAPIClient
+from .projected_skill_growth import ProjectedSkillGrowthAPIClient
+from .salary_boosting_skills import SalaryBoostingSkillsAPIClient
 from .similarity import SimilarityAPIClient
 from .skills import SkillsAPIClient
 from .titles import TitlesAPIClient
@@ -28,4 +30,6 @@ __all__ = [
     "CompensationAPIClient",
     "CompaniesAPIClient",
     "ProfilesAPIClient",
+    "ProjectedSkillGrowthAPIClient",
+    "SalaryBoostingSkillsAPIClient",
 ]

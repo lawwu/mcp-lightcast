@@ -23,6 +23,8 @@ from .tools.international_postings_tools import (
 from .tools.job_postings_tools import register_job_postings_tools
 from .tools.occupation_benchmark_tools import register_occupation_benchmark_tools
 from .tools.profiles_tools import register_profiles_tools
+from .tools.projected_skill_growth_tools import register_projected_skill_growth_tools
+from .tools.salary_boosting_skills_tools import register_salary_boosting_skills_tools
 from .tools.similarity_tools import register_similarity_tools
 from .tools.skills_tools import register_skills_tools
 from .tools.titles_tools import register_titles_tools
@@ -66,6 +68,8 @@ def create_server(
         register_compensation_tools,
         register_companies_tools,
         register_profiles_tools,
+        register_projected_skill_growth_tools,
+        register_salary_boosting_skills_tools,
     ):
         register(mcp)
 
@@ -103,6 +107,8 @@ def create_server(
                 "Compensation",
                 "Companies",
                 "US Profiles (aggregates)",
+                "Projected Skill Growth",
+                "Salary Boosting Skills",
             ],
             "documentation": "https://lawwu.github.io/mcp-lightcast/",
             "authentication": "OAuth2 client credentials",

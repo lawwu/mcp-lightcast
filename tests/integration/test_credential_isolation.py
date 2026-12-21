@@ -159,7 +159,7 @@ async def test_wrong_rotated_and_missing_headers_do_not_reuse_cached_token(
         ]:
             async with make_client(supplied) as client:
                 # Discovery works without credentials; calls requiring Lightcast fail closed.
-                assert len(await client.list_tools()) == 52
+                assert len(await client.list_tools()) == 54
                 result = await client.call_tool(
                     "get_skill_details", {"skill_id": "KS1"}, raise_on_error=False
                 )
