@@ -5,6 +5,7 @@ from .companies_tools import register_companies_tools
 from .compensation_tools import register_compensation_tools
 from .international_postings_tools import register_international_postings_tools
 from .job_postings_tools import register_job_postings_tools
+from .metadata_tools import register_metadata_tools
 from .occupation_benchmark_tools import register_occupation_benchmark_tools
 from .profiles_tools import register_profiles_tools
 from .projected_occupation_growth_tools import (
@@ -21,6 +22,7 @@ __all__ = [
     "register_skills_tools",
     "register_titles_tools",
     "register_job_postings_tools",
+    "register_metadata_tools",
     "register_classification_tools",
     "register_occupation_benchmark_tools",
     "register_similarity_tools",

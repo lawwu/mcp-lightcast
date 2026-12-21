@@ -1,6 +1,6 @@
 # Choose the right tool
 
-Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. Use returned IDs in follow-up calls.
+Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark`, `pathways`, `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles`, `projected_skill_growth`, `projected_occupation_growth` or `salary_boosting_skills`. Only `skills`, `titles`, `classification` and `companies` take a `version`. Use returned IDs in follow-up calls.
 
 ## Skills and titles
 
@@ -63,7 +63,7 @@ Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills 
 
 </div>
 
-Use [`get_postings_metadata`](reference/tools.md#get_postings_metadata) to discover supported filters and metrics. UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first. Each nation needs its own license and scope.
+Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first with `api: "postings_uk"`, `"postings_ca"`, or `"postings_global"`. Each nation needs its own license and scope.
 
 Compensation estimates need Lightcast title IDs or SOC codes. Set at most one region: `state`, `msa`, or `counties`. Without one, the estimate is national. Find MSA and county codes with [`search_compensation_geographies`](reference/tools.md#search_compensation_geographies). When there is too little data, the service returns HTTP 400 rather than a number. A `null` median in an MSA comparison means the area has too little employment to report. It never means zero pay.
 
@@ -71,13 +71,13 @@ US Profiles tools return only counts and rankings. They never return a person's 
 
 ## Combined workflows
 
-[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass one ID or a comma-separated list such as `ST1,ST2`. This adds a Skills lookup. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
+[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass `skill_types` as a list such as `["ST1", "ST2"]`. This adds a Skills lookup. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
 
 [`analyze_job_posting_skills`](reference/tools.md#analyze_job_posting_skills) normalizes a title and extracts explicit mentions from the title and description. Each combined skill keeps its ID and text source.
 
-[`normalize_title_and_extract_skills`](reference/tools.md#normalize_title_and_extract_skills) uses Classification for both normalization and extraction. It preserves warnings and uses an active classifier release.
+[`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 55 tools.
+See the [complete input schemas](reference/tools.md) for all 49 tools.
 
 ## Core LMI
 

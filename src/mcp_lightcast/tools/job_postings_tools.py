@@ -8,32 +8,63 @@ from pydantic import Field
 from ..apis.job_postings import JobPostingsAPIClient, PostingFilters
 from .types import READ_ONLY, Limit, Text
 
+Filters = Annotated[
+    PostingFilters,
+    Field(
+        description=(
+            'Native US posting filters. when is required: "active" or '
+            '{"start": "YYYY-MM[-DD]", "end": "YYYY-MM[-DD]"}. Add other filter '
+            "fields from get_api_metadata(api='postings') as lists of values, e.g. "
+            '{"when": "active", "city_name": ["Seattle, WA"]}.'
+        )
+    ),
+]
+
 
 def register_job_postings_tools(mcp: FastMCP) -> None:
     @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
     async def search_job_postings(
-        filters: PostingFilters,
-        limit: Annotated[int, Field(ge=1, le=10)] = 10,
-        page: Annotated[int, Field(ge=1)] = 1,
-        fields: list[str] | None = None,
+        filters: Filters,
+        limit: Annotated[
+            int, Field(ge=1, le=10, description="Postings per page.")
+        ] = 10,
+        page: Annotated[
+            int, Field(ge=1, description="Page number, starting at 1.")
+        ] = 1,
+        fields: Annotated[
+            list[str] | None,
+            Field(
+                description="Posting fields to return, from get_api_metadata(api='postings'). Defaults to id, title_raw, company_name, city_name, posted and url."
+            ),
+        ] = None,
     ) -> dict[str, Any]:
-        """Search US postings with native filters including required when (active or a start/end range), e.g. {"when": "active", "title": ["ET6850661D6AE5FA86"], "city_name": ["Seattle, WA"]}. Use metadata to discover filters; requires postings:us."""
+        """Search individual US job postings. Requires the postings:us scope."""
         async with JobPostingsAPIClient() as client:
             return await client.search_postings(
                 filters.model_dump(exclude_unset=True), limit, page, fields
             )
 
     @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
-    async def get_job_posting_details(posting_id: Text) -> dict[str, Any]:
-        """Retrieve a US posting by ID. Requires posting-detail permissions."""
+    async def get_job_posting_details(
+        posting_id: Annotated[
+            Text, Field(description="Posting ID, e.g. from search_job_postings.")
+        ],
+    ) -> dict[str, Any]:
+        """Retrieve one US posting's full record by ID. Requires posting-detail permissions."""
         async with JobPostingsAPIClient() as client:
             return await client.get_posting_details(posting_id)
 
     @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
     async def get_posting_statistics(
-        filters: PostingFilters, metrics: list[str] | None = None
+        filters: Filters,
+        metrics: Annotated[
+            list[str] | None,
+            Field(
+                description="Metrics to total, from get_api_metadata(api='postings'). Defaults to unique_postings."
+            ),
+        ] = None,
     ) -> dict[str, Any]:
-        """Get US posting totals; metrics default to unique_postings. filters.when is required. Discover filters and metrics in metadata."""
+        """Count and total US postings that match the filters."""
         async with JobPostingsAPIClient() as client:
             return await client.get_postings_summary(
                 filters.model_dump(exclude_unset=True), metrics
@@ -41,16 +72,17 @@ def register_job_postings_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
     async def get_posting_rankings(
-        facet: Text, filters: PostingFilters, limit: Limit = 10
+        facet: Annotated[
+            Text,
+            Field(
+                description="Field to rank by, e.g. skills_name or company_name; get_api_metadata(api='postings') lists them."
+            ),
+        ],
+        filters: Filters,
+        limit: Limit = 10,
     ) -> dict[str, Any]:
-        """Rank a facet such as skills_name or company_name by unique US postings. filters.when is required."""
+        """Rank a facet's values, such as top skills or employers, by unique US postings."""
         async with JobPostingsAPIClient() as client:
             return await client.get_rankings(
                 facet, filters.model_dump(exclude_unset=True), limit
             )
-
-    @mcp.tool(tags={"postings"}, annotations=READ_ONLY)
-    async def get_postings_metadata() -> dict[str, Any]:
-        """Discover accessible US posting fields, filters, metrics, and available months."""
-        async with JobPostingsAPIClient() as client:
-            return await client.get_postings_metadata()

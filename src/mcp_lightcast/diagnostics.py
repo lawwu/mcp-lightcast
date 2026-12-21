@@ -20,7 +20,11 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     async with Client(mcp) as client:
 
-        async def check(name: str, args: dict | None = None) -> Any:
+        async def check(
+            name: str, args: dict | None = None, label: str | None = None
+        ) -> Any:
+            # get_api_metadata serves several APIs: label each check by its API.
+            label = label or name
             try:
                 result = await client.call_tool(name, args or {})
                 value = result.structured_content
@@ -32,19 +36,27 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
                     and value.get("workflow_metadata", {}).get("status") == "partial"
                 ):
                     status = "partial"
-                results.append({"tool": name, "status": status})
-                print(f"{name}: {status}", flush=True)
+                results.append({"tool": label, "status": status})
+                print(f"{label}: {status}", flush=True)
                 return value
             except Exception as exc:
                 # Errors are already sanitized by the MCP boundary. Do not persist response bodies.
                 results.append(
-                    {"tool": name, "status": "failed", "error_type": type(exc).__name__}
+                    {
+                        "tool": label,
+                        "status": "failed",
+                        "error_type": type(exc).__name__,
+                    }
                 )
-                print(f"{name}: failed ({type(exc).__name__})", flush=True)
+                print(f"{label}: failed ({type(exc).__name__})", flush=True)
                 return None
 
-        skills_meta = await check("get_skills_metadata")
-        titles_meta = await check("get_titles_metadata")
+        async def metadata(api: str, version: str | None = None) -> Any:
+            args = {"api": api} if version is None else {"api": api, "version": version}
+            return await check("get_api_metadata", args, f"get_api_metadata[{api}]")
+
+        skills_meta = await metadata("skills")
+        titles_meta = await metadata("titles")
         releases = await check("list_classification_releases")
         release = None
         if releases is not None:
@@ -53,24 +65,20 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
             except APIError:
                 results.append(
                     {
-                        "tool": "get_classification_metadata",
+                        "tool": "get_api_metadata[classification]",
                         "status": "failed",
                         "error_type": "InvalidReleaseCatalog",
                     }
                 )
-                print("get_classification_metadata: no active release", flush=True)
+                print("get_api_metadata[classification]: no active release", flush=True)
             else:
-                await check("get_classification_metadata", {"version": release})
-        for tool in (
-            "get_similarity_metadata",
-            "get_benchmark_metadata",
-            "get_pathways_metadata",
-            "get_postings_metadata",
-        ):
-            await check(tool)
+                await metadata("classification", release)
+        for api in ("similarity", "benchmark", "pathways", "postings"):
+            await metadata(api)
         if operations:
             skills = await check(
-                "search_skills", {"query": "Python", "limit": 1, "skill_type": "ST1"}
+                "search_skills",
+                {"query": "Python", "limit": 1, "skill_types": ["ST1"]},
             )
             titles = await check(
                 "search_job_titles", {"query": "Software Engineer", "limit": 1}
@@ -131,7 +139,7 @@ async def run_checks(operations: bool = False) -> dict[str, Any]:
                 },
             )
             await check(
-                "normalize_title_and_extract_skills", {"title": "Python Developer"}
+                "classify_title_and_extract_skills", {"title": "Python Developer"}
             )
             mappings = await check("list_taxonomy_mappings")
             if mappings:
