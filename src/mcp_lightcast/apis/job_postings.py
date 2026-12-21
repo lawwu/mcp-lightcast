@@ -109,3 +109,12 @@ class JobPostingsAPIClient(BaseLightcastClient):
                 "rank": {"by": "unique_postings", "limit": limit},
             },
         )
+
+    async def search_taxonomy(
+        self, facet: str, query: str | None = None, limit: int = 10
+    ) -> dict[str, Any]:
+        """IDs and names a filter accepts, such as a company's code and exact name."""
+        params: dict[str, Any] = {"limit": limit}
+        if query is not None:
+            params["q"] = query
+        return await self.get(f"taxonomies/{segment(facet)}", params=params)

@@ -139,6 +139,6 @@ def register_international_postings_tools(mcp: FastMCP) -> None:
         ] = None,
         limit: Limit = 10,
     ) -> dict[str, Any]:
-        """Find the IDs and names a nation's posting filters accept, such as a UK skill or Canadian city."""
+        """Find the IDs and names a nation's posting filters accept, such as a UK skill or Canadian city. For US postings use search_posting_taxonomy."""
         async with InternationalPostingsAPIClient(nation) as client:
             return await client.search_taxonomy(facet, query, limit)

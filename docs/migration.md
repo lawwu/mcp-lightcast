@@ -2,7 +2,7 @@
 
 ## Upgrading from 0.6 to 0.7 (unreleased)
 
-This release changes tool names and one input after an MCP quality audit. Refresh the tool catalog if your MCP client caches schemas. The catalog has 31 tools instead of 37. Python 3.14 or newer is still required.
+This release changes tool names and one input after an MCP quality audit. Refresh the tool catalog if your MCP client caches schemas. The catalog has 55 tools instead of 37: one metadata tool replaces seven, and the rest cover new API families. Python 3.14 or newer is still required.
 
 | Before | Now |
 | --- | --- |
