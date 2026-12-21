@@ -215,6 +215,7 @@ class BaseLightcastClient:
         "profiles_us": "profiles:us",
         "projected_skill_growth": "projected-skill-growth",
         "salary_boosting_skills": "salary-boosting-skills",
+        "projected_occupation_growth": "projected-occupation-growth",
         "core_lmi": "agnitio",
     }
     API_PATHS = {
@@ -232,6 +233,7 @@ class BaseLightcastClient:
         "profiles_us": "profiles",
         "projected_skill_growth": "projected-skill-growth",
         "salary_boosting_skills": "salary-boosting-skills",
+        "projected_occupation_growth": "projected-occupation-growth",
     }
 
     def __init__(self, api_name: str | None = None) -> None:

@@ -22,7 +22,7 @@ OCCUPATION_CODE_FORMATS: dict[str, tuple[re.Pattern[str], str]] = {
 }
 
 
-def _taxonomy_params(
+def taxonomy_params(
     lot_version: str | None, new_taxonomy_versions: bool | None
 ) -> dict[str, Any] | None:
     params: dict[str, Any] = {}
@@ -44,7 +44,7 @@ class SalaryBoostingSkillsAPIClient(BaseLightcastClient):
     ) -> dict[str, Any]:
         """Attribution, dimensions, model version and supported taxonomy versions."""
         response = await self.get(
-            "meta", params=_taxonomy_params(lot_version, new_taxonomy_versions)
+            "meta", params=taxonomy_params(lot_version, new_taxonomy_versions)
         )
         return response_data(response, dict[str, Any])
 
@@ -64,7 +64,7 @@ class SalaryBoostingSkillsAPIClient(BaseLightcastClient):
         response = await self.post(
             f"dimensions/{segment(dimension)}",
             data={"id": occupation_id},
-            params=_taxonomy_params(lot_version, new_taxonomy_versions),
+            params=taxonomy_params(lot_version, new_taxonomy_versions),
         )
         response_data(response, dict[str, Any])
         return response

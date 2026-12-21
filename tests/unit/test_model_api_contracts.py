@@ -1,4 +1,5 @@
-"""Contracts for the Projected Skill Growth and Salary Boosting Skills APIs.
+"""Contracts for the Projected Skill Growth, Projected Occupation Growth and
+Salary Boosting Skills APIs.
 
 Each test asserts the documented path, body, query and OAuth scope, and that
 upstream warnings and empty results pass through unchanged.
@@ -10,6 +11,9 @@ import pytest
 from fastmcp import Client
 
 from mcp_lightcast.apis.base import APIError, InvalidArgument
+from mcp_lightcast.apis.projected_occupation_growth import (
+    ProjectedOccupationGrowthAPIClient,
+)
 from mcp_lightcast.apis.projected_skill_growth import ProjectedSkillGrowthAPIClient
 from mcp_lightcast.apis.salary_boosting_skills import SalaryBoostingSkillsAPIClient
 from mcp_lightcast.server import mcp
@@ -145,6 +149,75 @@ async def test_salary_boosting_skills_rejects_wrong_code_format_before_network(
     assert not httpx_mock.get_requests()
 
 
+async def test_projected_occupation_growth_contract_and_scope(api_mock):
+    growth = {
+        "data": {
+            "id": "101010",
+            "name": "Synthetic Occupation",
+            "dimension": "101010",
+            "region": {"nation": "us", "level": "state", "id": "25", "name": "X"},
+            "baseEmployment": 100,
+            "growthPercent": {
+                "oneYear": 0.01,
+                "twoYear": 0.02,
+                "threeYear": 0.03,
+                "fiveYear": 0.05,
+                "tenYear": 0.1,
+            },
+        }
+    }
+    api_mock.add_response(json=growth)
+    api_mock.add_response(json=growth)
+    api_mock.add_response(json={"data": {"dimensions": ["lotocc", "lotspecocc"]}})
+    async with ProjectedOccupationGrowthAPIClient() as client:
+        assert await client.get_projected_growth("101010") == growth
+        await client.get_projected_growth("23151016", "lotspecocc", "25", "6")
+        await client.get_api_metadata()
+    national, state, meta = api_mock.get_requests()
+    assert [(r.method, r.url.path) for r in api_mock.get_requests()] == [
+        ("POST", "/projected-occupation-growth/dimensions/lotocc"),
+        ("POST", "/projected-occupation-growth/dimensions/lotspecocc"),
+        ("GET", "/projected-occupation-growth/meta"),
+    ]
+    assert json.loads(national.content) == {"id": "101010"}
+    assert not national.url.params
+    assert json.loads(state.content) == {
+        "id": "23151016",
+        "region": {"level": "state", "id": "25"},
+    }
+    assert dict(state.url.params) == {"lot_version": "6"}
+    assert {bearer_scope(r) for r in api_mock.get_requests()} == {
+        "projected-occupation-growth"
+    }
+
+
+@pytest.mark.parametrize(
+    ("args", "hint"),
+    [
+        (("15-1251",), "lotocc"),
+        (("101010", "lotspecocc"), "lotspecocc"),
+        (("101010", "lotocc", "MA"), "FIPS"),
+    ],
+)
+async def test_projected_occupation_growth_rejects_bad_codes_before_network(
+    httpx_mock, args, hint
+):
+    async with ProjectedOccupationGrowthAPIClient() as client:
+        with pytest.raises(InvalidArgument, match=hint):
+            await client.get_projected_growth(*args)
+    assert not httpx_mock.get_requests()
+
+
+async def test_projected_occupation_growth_tool_passes_response_through(api_mock):
+    response = {"data": {"id": "101010", "baseEmployment": None}}
+    api_mock.add_response(json=response)
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "get_projected_occupation_growth", {"occupation_id": "101010"}
+        )
+    assert result.structured_content == response
+
+
 @pytest.mark.parametrize(
     ("tool", "arguments", "hint"),
     [
@@ -163,6 +236,16 @@ async def test_salary_boosting_skills_rejects_wrong_code_format_before_network(
             "get_salary_boosting_skills",
             {"occupation_id": "1234", "dimension": "lotocc"},
             "6 digits",
+        ),
+        (
+            "get_projected_occupation_growth",
+            {"occupation_id": "101010", "dimension": "soc"},
+            "dimension",
+        ),
+        (
+            "get_projected_occupation_growth",
+            {"occupation_id": "101010", "state": "Massachusetts"},
+            "pattern",
         ),
     ],
 )
