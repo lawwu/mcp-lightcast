@@ -1,6 +1,6 @@
 # Choose the right tool
 
-Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. Use returned IDs in follow-up calls.
+Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark` or `pathways`. Use returned IDs in follow-up calls.
 
 ## Skills and titles
 
@@ -51,17 +51,17 @@ The Similarity API returns model scores and can return warnings when evidence is
 
 </div>
 
-Use [`get_postings_metadata`](reference/tools.md#get_postings_metadata) to discover supported filters and metrics. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
+Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
 
 ## Combined workflows
 
-[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass one ID or a comma-separated list such as `ST1,ST2`. This adds a Skills lookup. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
+[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass `skill_types` as a list such as `["ST1", "ST2"]`. This adds a Skills lookup. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
 
 [`analyze_job_posting_skills`](reference/tools.md#analyze_job_posting_skills) normalizes a title and extracts explicit mentions from the title and description. Each combined skill keeps its ID and text source.
 
-[`normalize_title_and_extract_skills`](reference/tools.md#normalize_title_and_extract_skills) uses Classification for both normalization and extraction. It preserves warnings and uses an active classifier release.
+[`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 37 tools.
+See the [complete input schemas](reference/tools.md) for all 31 tools.
 
 ## Core LMI
 

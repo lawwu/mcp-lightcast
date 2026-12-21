@@ -11,9 +11,18 @@ from .base import BaseLightcastClient, segment
 
 class PostingTimeframe(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    start: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")
-    end: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$")
-    type: Literal["posted", "active", "expired"] = "active"
+    start: str = Field(
+        pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
+        description="First month (YYYY-MM) or day (YYYY-MM-DD), inclusive.",
+    )
+    end: str = Field(
+        pattern=r"^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$",
+        description="Last month or day, inclusive.",
+    )
+    type: Literal["posted", "active", "expired"] = Field(
+        default="active",
+        description="Match postings posted, active or expired within the range.",
+    )
 
     @model_validator(mode="after")
     def check_range(self) -> Self:
@@ -40,7 +49,9 @@ class PostingFilters(BaseModel):
     """A required timeframe plus native JPA filter fields discovered in metadata."""
 
     model_config = ConfigDict(extra="allow")
-    when: Literal["active"] | PostingTimeframe
+    when: Literal["active"] | PostingTimeframe = Field(
+        description='Required timeframe: "active" for current postings, or a start/end range.'
+    )
 
 
 class JobPostingsAPIClient(BaseLightcastClient):

@@ -9,19 +9,24 @@ pytestmark = pytest.mark.live
 
 
 @pytest.mark.parametrize(
-    "tool",
+    ("tool", "arguments"),
     [
-        "get_skills_metadata",
-        "get_titles_metadata",
-        "list_classification_releases",
-        "get_similarity_metadata",
-        "get_benchmark_metadata",
-        "get_pathways_metadata",
-        "get_postings_metadata",
-        "list_core_lmi_datasets",
+        *(
+            ("get_api_metadata", {"api": api})
+            for api in (
+                "skills",
+                "titles",
+                "similarity",
+                "benchmark",
+                "pathways",
+                "postings",
+            )
+        ),
+        ("list_classification_releases", {}),
+        ("list_core_lmi_datasets", {}),
     ],
 )
-async def test_live_metadata(tool):
+async def test_live_metadata(tool, arguments):
     async with Client(mcp) as client:
-        result = await client.call_tool(tool, {})
+        result = await client.call_tool(tool, arguments)
         assert result.data

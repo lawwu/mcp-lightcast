@@ -17,6 +17,31 @@
 | Bound responses and preserve meaning | Core LMI pages have explicit limits, release provenance, and column structure. Missing values remain missing. Native offset behavior is handled explicitly. |
 | Preserve cancellation and channel discipline | Async requests remain cancellable; stdio reserves stdout for protocol messages and uses stderr for logs. |
 
+## December 2026 audit
+
+**Audited December 20, 2026**, on v0.6.1, with [mcpscore](https://pypi.org/project/mcpscore/) 1.37.0 (stdio and HTTP), [CheckMCP](https://pypi.org/project/audit-mcp/) 0.6.0, [mcp-scorecard](https://www.npmjs.com/package/mcp-scorecard) 0.5.13 and the official [conformance suite](https://github.com/modelcontextprotocol/conformance) 0.2.0 at both protocol revisions. The conformance suite found no protocol defects: its only failures were scenarios that call the suite's own fixture tools and prompts. The quality findings below were fixed.
+
+| Finding | Change |
+| --- | --- |
+| 104 of 107 tool parameters had no schema description; guidance sat in tool descriptions | Every parameter now carries a description, enforced by `tests/integration/test_catalog_quality.py`. Ranges stay in the schema (`minimum`, `maxItems`), not repeated in prose. |
+| `skill_type` was a comma-separated string | `skill_types` is a list of `ST<n>` IDs, validated before any request. |
+| `normalize_title_and_extract_skills` was easily confused with `normalize_title_and_get_skills` | Renamed `classify_title_and_extract_skills`, the Classification-only path. |
+| Seven per-API metadata tools differed only in the client they called | One `get_api_metadata` tool with an `api` argument; each family keeps its own client and scope. |
+| Generated titles such as "Query Core Lmi"; no server title or icon; untitled resources | Explicit LMI and API titles, `serverInfo.title` "MCP Lightcast", the project mark as an icon, resource titles. |
+| Output fields undescribed | Core LMI results, workflow results and wrapped list results describe their fields. |
+| An invalid `tools/list` cursor returned a page | `list_page_size` makes the framework validate cursors; an invalid one is error -32602. |
+
+Describing every parameter has a cost: the part of the catalog a model reads (names, descriptions and input schemas) grew from about 5.9k to 7.7k tokens, even with six fewer tools. Most of the growth is in `query_core_lmi`, the most error-prone input.
+
+Left to the framework, which owns transport behavior (see below), and to be rechecked on each FastMCP or MCP SDK upgrade:
+
+- A request that is not valid JSON-RPC is answered with -32602 instead of -32600.
+- An `MCP-Protocol-Version` header that contradicts the request body is answered with -32600 instead of -32020.
+- `server/discover` lists only 2026-07-28, although legacy 2025-11-25 clients are still served through `initialize`.
+- The deprecated `logging` capability is still declared, because legacy clients may call `logging/setLevel`.
+
+Not applicable to a local server: HTTPS, security headers, OAuth discovery metadata and `llms.txt`. Keep the deployment boundary below. CheckMCP's "destructive tool" findings were false positives: its pattern matches "kill" inside "skills".
+
 ## Transport changes belong in the framework
 
 The 2026-07-28 specification changes discovery, per-request metadata, result types, sessions, and notification delivery. This server uses the current SDK’s implementation instead of maintaining custom JSON-RPC transport logic. Existing tools and resources remain available to legacy clients.
@@ -42,7 +67,7 @@ No shared result cache is enabled. Core LMI availability and responses are accou
 
 - Add OAuth-based inbound authentication when moving from local use to a shared hosted server.
 - Add resource templates or reusable prompts when a concrete client workflow needs them. The five Core LMI tools currently provide discovery and queries to clients that only support tools.
-- Consider tool search if the catalog grows substantially. The current 37-tool catalog is kept explicit and stable.
+- Consider tool search if the catalog grows substantially. The current 31-tool catalog is kept explicit and stable.
 - Add long-running task support only if queries outgrow the current bounded request model.
 
 ## Sources

@@ -175,7 +175,7 @@ async def test_classifier_composition_shares_release_and_preserves_both_warning_
             "warnings": ["extraction warning"],
         }
     )
-    result = await workflows.normalize_title_and_extract_skills("Python Developer")
+    result = await workflows.classify_title_and_extract_skills("Python Developer")
     assert result == {
         "title": "Python Developer",
         "normalization": normalization,
@@ -200,7 +200,7 @@ async def test_classifier_composition_required_failures_propagate(
         api_mock.add_response(json={"data": []})
     api_mock.add_response(status_code=403)
     with pytest.raises(APIError, match="403"):
-        await workflows.normalize_title_and_extract_skills(
+        await workflows.classify_title_and_extract_skills(
             "Developer", version="2026.11"
         )
     assert len(api_mock.get_requests()) == failed_stage + 1
@@ -306,7 +306,7 @@ async def test_inference_initial_failure_propagates(api_mock):
             {"job_title": "Developer", "job_description": "Python"},
         ),
         (
-            "normalize_title_and_extract_skills",
+            "classify_title_and_extract_skills",
             {"title": "Developer", "version": "2026.11"},
         ),
     ],

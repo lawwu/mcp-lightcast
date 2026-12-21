@@ -91,7 +91,7 @@ async def test_explicit_servers_keep_workflows_health_and_metadata_with_their_ow
             config, transport_factory=tracked_factory(respond, transports), clock=clock
         )
         async with Client(create_server(provider, runtime=runtime)) as client:
-            assert len(await client.list_tools()) == 37
+            assert len(await client.list_tools()) == 31
             await client.read_resource("lightcast://server/info")
             assert not calls and provider.calls == 0
             result = await client.call_tool(
