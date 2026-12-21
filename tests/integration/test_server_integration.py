@@ -21,7 +21,14 @@ async def test_catalog_and_resources():
         resources = await client.list_resources()
         info = await client.read_resource("lightcast://server/info")
     assert len(tools) == 55
-    assert len(resources) == 2
+    uris = {str(resource.uri) for resource in resources}
+    assert {"lightcast://server/info", "lightcast://server/health"} <= uris
+    # The rest are the bundled skills (SKILL.md plus a manifest each); see test_skills.
+    assert all(
+        uri.startswith("skill://")
+        for uri in uris - {"lightcast://server/info", "lightcast://server/health"}
+    )
+    assert len(uris) == 2 + 2 * 11
     assert all(t.annotations.read_only_hint for t in tools)
     assert json.loads(info[0].text)["version"] == package_version("mcp-lightcast")
 

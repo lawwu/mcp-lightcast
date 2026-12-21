@@ -1,7 +1,9 @@
-"""Occupation Automation Index API: a 100-based automation risk index by occupation.
+"""Occupation Automation Index API: automation risk by occupation.
 
-Above 100 means above-average automation risk; below 100, below average. The
-US and UK datasets are separate, each keyed by that nation's occupation codes.
+The US and UK datasets use different scales. The US index is 100-based: above
+100 means above-average risk. The UK index estimates the share of working time,
+from 0% to 100%, spent on tasks at high risk of automation. Each is keyed by
+that nation's own occupation codes, and the two must not be compared.
 """
 
 from collections.abc import Sequence

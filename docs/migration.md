@@ -12,6 +12,8 @@ This release changes tool names and one input after an MCP quality audit. Refres
 
 Every tool parameter now has a description in its schema, the server reports a display title and icon, and invalid list cursors are rejected with error -32602. Results are unchanged.
 
+The server now also lists [analysis skills](skills.md) as `skill://` resources, two for each skill. A client that lists every resource will see them beside `lightcast://server/info` and `lightcast://server/health`.
+
 ## Upgrading from 0.5 to 0.6
 
 Install 0.6.1; 0.6.0 was not published to PyPI. There are no tool, configuration or

@@ -28,6 +28,6 @@ def register_automation_index_tools(mcp: FastMCP) -> None:
             description="Automation index by occupation code; null for codes that are invalid or not in the data."
         ),
     ]:
-        """Get the Automation Index for occupations: a 100-based index of automation risk built from task content, where above 100 means above-average risk and below 100 below-average risk. Requires the automation-index scope."""
+        """Get the Automation Index, a measure of automation risk by occupation. The scale differs by nation: us is 100-based (above 100 is above-average risk); uk is the share of working time, 0-100%, on tasks at high risk. Do not compare the two. Requires the automation-index scope."""
         async with AutomationIndexAPIClient() as client:
             return await client.get_index(nation, occupation_codes)
