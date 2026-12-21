@@ -6,7 +6,7 @@ operations without owning client lifetimes or result assembly.
 """
 
 from contextlib import AsyncExitStack
-from typing import Any, Literal, Self, TypedDict
+from typing import Annotated, Any, Literal, Self, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, with_config
 
@@ -43,12 +43,24 @@ class _SkillMatches:
 
 
 class WorkflowMetadata(TypedDict):
-    steps_completed: list[str]
-    errors: list[str]
-    warnings: list[Any]
-    status: Literal["complete", "partial", "no_match", "no_occupation_match"]
-    skill_type_filter: Literal[
-        "not_requested", "not_applicable", "applied", "unavailable"
+    steps_completed: Annotated[
+        list[str], Field(description="Stages that finished, in order.")
+    ]
+    errors: Annotated[
+        list[str], Field(description="Failures in optional stages; empty if none.")
+    ]
+    warnings: Annotated[list[Any], Field(description="Upstream warnings.")]
+    status: Annotated[
+        Literal["complete", "partial", "no_match", "no_occupation_match"],
+        Field(
+            description="complete, partial (some stages failed; check errors), no_match (title not normalized) or no_occupation_match."
+        ),
+    ]
+    skill_type_filter: Annotated[
+        Literal["not_requested", "not_applicable", "applied", "unavailable"],
+        Field(
+            description="Whether skill_types filtering ran. unavailable means the returned skills are unfiltered."
+        ),
     ]
 
 
@@ -60,42 +72,78 @@ class ScoredSkill(BaseModel):
 
 @with_config(extra="allow")
 class InferredSkill(TypedDict):
-    id: str
-    score: float
-    source_occupations: list[str]
+    id: Annotated[str, Field(description="Lightcast skill ID.")]
+    score: Annotated[
+        float, Field(description="Strongest Similarity score across occupations.")
+    ]
+    source_occupations: Annotated[
+        list[str], Field(description="LOT specialized occupation IDs that yielded it.")
+    ]
 
 
 @with_config(extra="allow")
 class MentionedSkill(TypedDict):
-    id: str
-    confidence: float
-    sources: list[Literal["title", "description"]]
+    id: Annotated[str, Field(description="Lightcast skill ID.")]
+    confidence: Annotated[
+        float, Field(description="Highest extraction confidence across sources.")
+    ]
+    sources: Annotated[
+        list[Literal["title", "description"]],
+        Field(description="Where the skill was mentioned."),
+    ]
 
 
 class PostingAnalysis(TypedDict):
-    job_title: str
-    normalized_title: dict[str, Any]
-    title_skills: list[dict[str, Any]]
-    description_skills: list[dict[str, Any]]
-    combined_skills: list[MentionedSkill]
-    total_unique_skills: int
-    warnings: list[Any]
+    job_title: Annotated[str, Field(description="Title as supplied.")]
+    normalized_title: Annotated[
+        dict[str, Any], Field(description="Standardized title from the Titles API.")
+    ]
+    title_skills: Annotated[
+        list[dict[str, Any]], Field(description="Skills extracted from the title.")
+    ]
+    description_skills: Annotated[
+        list[dict[str, Any]],
+        Field(description="Skills extracted from the description; empty if skipped."),
+    ]
+    combined_skills: Annotated[
+        list[MentionedSkill], Field(description="Unique skills from both sources.")
+    ]
+    total_unique_skills: Annotated[
+        int, Field(description="Number of entries in combined_skills.")
+    ]
+    warnings: Annotated[list[Any], Field(description="Upstream warnings.")]
 
 
 class ClassifierAnalysis(TypedDict):
-    title: str
-    normalization: dict[str, Any]
-    extraction_method: Literal["classification_api"]
-    skills: list[dict[str, Any]]
-    warnings: list[Any]
+    title: Annotated[str, Field(description="Title as supplied.")]
+    normalization: Annotated[
+        dict[str, Any], Field(description="Classifier title normalization result.")
+    ]
+    extraction_method: Annotated[
+        Literal["classification_api"],
+        Field(description="Always classification_api."),
+    ]
+    skills: Annotated[
+        list[dict[str, Any]],
+        Field(description="Skill concepts the classifier found in the title."),
+    ]
+    warnings: Annotated[list[Any], Field(description="Upstream warnings.")]
 
 
 class NormalizedTitleWithSkills(BaseModel):
-    raw_title: str
-    normalized_title: dict[str, Any]
-    occupation_mappings: list[dict[str, Any]]
-    skills: list[InferredSkill]
-    workflow_metadata: WorkflowMetadata
+    raw_title: str = Field(description="Title as supplied.")
+    normalized_title: dict[str, Any] = Field(
+        description="Standardized title with its confidence; empty when no match."
+    )
+    occupation_mappings: list[dict[str, Any]] = Field(
+        description="LOT specialized occupations the title classified to, with confidence."
+    )
+    skills: list[InferredSkill] = Field(
+        description="Skills associated with those occupations, strongest first."
+    )
+    workflow_metadata: WorkflowMetadata = Field(
+        description="Stage outcomes; read status before trusting skills."
+    )
 
 
 class TitleNormalizationWorkflow:
@@ -316,7 +364,7 @@ async def analyze_job_posting_skills(
     }
 
 
-async def normalize_title_and_extract_skills(
+async def classify_title_and_extract_skills(
     title: str, confidence_threshold: float = 0.6, version: str = "latest"
 ) -> dict[str, Any]:
     """Run both classifiers against one release; both stages must succeed."""
@@ -333,3 +381,8 @@ async def normalize_title_and_extract_skills(
             "skills": [s.model_dump() for s in extracted.concepts],
             "warnings": extracted.warnings,
         }
+
+
+# The MCP tool was renamed in 0.7.0 to stop it being confused with
+# normalize_title_and_get_skills; the Python name stays importable.
+normalize_title_and_extract_skills = classify_title_and_extract_skills

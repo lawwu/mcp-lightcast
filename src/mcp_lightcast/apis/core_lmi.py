@@ -18,10 +18,19 @@ class QueryModel(BaseModel):
 
 
 class MetricOperation(QueryModel):
-    name: Literal["LocationQuotient", "ShiftShare"]
-    geoparent: Name
-    along: Name
-    base: Name | None = None
+    name: Literal["LocationQuotient", "ShiftShare"] = Field(
+        description="LocationQuotient measures local concentration; ShiftShare splits change into components."
+    )
+    geoparent: Name = Field(
+        description='Area code to compare against; "0" is the nation.'
+    )
+    along: Name = Field(
+        description="Dimension the comparison runs along, e.g. Industry."
+    )
+    base: Name | None = Field(
+        default=None,
+        description="Starting metric for ShiftShare, e.g. Jobs.2020. Required for ShiftShare.",
+    )
 
     @model_validator(mode="after")
     def require_shift_share_base(self) -> Self:
@@ -34,18 +43,39 @@ class Metric(QueryModel):
     name: Name = Field(
         description="Exact metric from dataset metadata, e.g. Jobs.2025."
     )
-    alias: Name | None = Field(default=None, alias="as")
-    operation: MetricOperation | None = None
+    alias: Name | None = Field(
+        default=None, alias="as", description="Output column label for this metric."
+    )
+    operation: MetricOperation | None = Field(
+        default=None,
+        description="Optional calculation on the metric: LocationQuotient or ShiftShare.",
+    )
 
 
 class MapLevel(QueryModel):
-    level: Annotated[int, Field(ge=0)]
-    predicate: Annotated[list[int], Field(min_length=1, max_length=1000)]
+    level: Annotated[
+        int, Field(ge=0, description="Hierarchy level to expand to, e.g. 3.")
+    ]
+    predicate: Annotated[
+        list[int],
+        Field(
+            min_length=1,
+            max_length=1000,
+            description="Parent codes whose descendants to return, e.g. [53] for Washington.",
+        ),
+    ]
 
 
 class Constraint(QueryModel):
-    dimension_name: Name = Field(alias="dimensionName")
-    as_identity: bool | None = Field(default=None, alias="asIdentity")
+    dimension_name: Name = Field(
+        alias="dimensionName",
+        description="Dimension name from get_core_lmi_metadata, e.g. Area. Each dimension appears once.",
+    )
+    as_identity: bool | None = Field(
+        default=None,
+        alias="asIdentity",
+        description="True to return every code in the dimension as its own row.",
+    )
     map: (
         dict[Name, Annotated[list[Name], Field(min_length=1, max_length=1000)]] | None
     ) = Field(
@@ -54,7 +84,11 @@ class Constraint(QueryModel):
         max_length=500,
         description="Output labels mapped to dimension codes. Use codes returned by dimension discovery.",
     )
-    map_level: MapLevel | None = Field(default=None, alias="mapLevel")
+    map_level: MapLevel | None = Field(
+        default=None,
+        alias="mapLevel",
+        description="Expand a hierarchy instead of listing codes in map.",
+    )
 
     @model_validator(mode="after")
     def require_mapping(self) -> Self:
@@ -64,18 +98,34 @@ class Constraint(QueryModel):
 
 
 class SortKey(QueryModel):
-    name: Name
-    direction: Literal["ascending", "descending"] = "ascending"
+    name: Name = Field(description="Dimension name or metric label to sort by.")
+    direction: Literal["ascending", "descending"] = Field(
+        default="ascending", description="Sort order."
+    )
 
 
 class CoreLmiQuery(QueryModel):
-    metrics: Annotated[list[Metric], Field(min_length=1, max_length=20)]
-    constraints: Annotated[list[Constraint], Field(max_length=20)]
+    metrics: Annotated[
+        list[Metric],
+        Field(min_length=1, max_length=20, description="Measures to return."),
+    ]
+    constraints: Annotated[
+        list[Constraint],
+        Field(
+            max_length=20,
+            description="One entry per dimension, choosing codes with map, mapLevel or asIdentity.",
+        ),
+    ]
     sort_by: Annotated[list[SortKey], Field(max_length=20)] | None = Field(
-        default=None, alias="sortBy"
+        default=None,
+        alias="sortBy",
+        description="Stable row order. Required with a nonzero offset; set it from the first page.",
     )
-    offset: Offset = 0
-    limit: PageLimit = 100
+    offset: Offset = Field(
+        default=0,
+        description="Rows to skip; use pagination.next_offset. offset + limit is at most 5000.",
+    )
+    limit: PageLimit = Field(default=100, description="Rows per page.")
 
     @model_validator(mode="after")
     def unique_dimensions(self) -> Self:
@@ -94,11 +144,13 @@ class CoreLmiQuery(QueryModel):
 
 
 class Page(BaseModel):
-    offset: int
-    limit: int
-    returned: int
-    total: int | None
-    next_offset: int | None
+    offset: int = Field(description="Entries skipped before this page.")
+    limit: int = Field(description="Page size requested.")
+    returned: int = Field(description="Entries in this page.")
+    total: int | None = Field(description="Total entries when known, otherwise null.")
+    next_offset: int | None = Field(
+        description="Offset for the next page, or null on the last page."
+    )
 
 
 def page(total: int, offset: int, limit: int, returned: int) -> Page:
@@ -113,58 +165,79 @@ def page(total: int, offset: int, limit: int, returned: int) -> Page:
 
 
 class DatasetCatalog(BaseModel):
-    datasets: list[dict[str, Any]]
-    pagination: Page
+    datasets: list[dict[str, Any]] = Field(
+        description="Datasets your account can query, with their releases."
+    )
+    pagination: Page = Field(description="Position of this page in the catalog.")
 
 
 class DatasetVersions(BaseModel):
-    dataset: str
-    versions: list[str]
-    latest_numeric: str | None
+    dataset: str = Field(description="Dataset name.")
+    versions: list[str] = Field(description="Every release, in upstream order.")
+    latest_numeric: str | None = Field(
+        description="Newest numeric release, compared numerically; null if none."
+    )
 
 
 class DatasetMetadata(BaseModel):
     model_config = ConfigDict(extra="allow")
-    datasetName: str
-    versionName: str
-    attributes: dict[str, Any]
-    dimensions: list[dict[str, Any]]
-    metrics: list[dict[str, Any]]
-    metrics_pagination: Page
+    datasetName: str = Field(description="Dataset name.")
+    versionName: str = Field(description="Release these metadata describe.")
+    attributes: dict[str, Any] = Field(description="Release attributes from upstream.")
+    dimensions: list[dict[str, Any]] = Field(
+        description="Dimensions available for constraints."
+    )
+    metrics: list[dict[str, Any]] = Field(description="This page of metrics.")
+    metrics_pagination: Page = Field(description="Position of this page of metrics.")
 
 
 class DimensionResult(BaseModel):
-    dataset: str
-    version: str
-    dimension: str
-    items: list[dict[str, Any]]
-    pagination: Page
+    dataset: str = Field(description="Dataset name.")
+    version: str = Field(description="Release searched.")
+    dimension: str = Field(description="Dimension searched.")
+    items: list[dict[str, Any]] = Field(
+        description="Matching codes; use each child code exactly."
+    )
+    pagination: Page = Field(description="Position of this page of codes.")
 
 
 class Column(BaseModel):
     model_config = ConfigDict(extra="allow")
-    name: str
-    type: str
-    rows: list[Any]
+    name: str = Field(description="Column label.")
+    type: str = Field(description="Upstream value type.")
+    rows: list[Any] = Field(
+        description="Values by row index; null means missing or suppressed, not zero."
+    )
 
 
 class QueryPage(Page):
-    fetched: int
-    has_more: bool
-    next_limit: int | None
-    requires_sort: bool
-    window_limit: int = MAX_QUERY_WINDOW
+    fetched: int = Field(description="Rows fetched upstream to build this page.")
+    has_more: bool = Field(description="Whether rows remain after this page.")
+    next_limit: int | None = Field(
+        description="Limit to send with next_offset, or null on the last page."
+    )
+    requires_sort: bool = Field(
+        description="True when more pages exist but no sortBy was set; restart at offset 0 with sortBy."
+    )
+    window_limit: int = Field(
+        default=MAX_QUERY_WINDOW,
+        description="Last reachable row; narrow the query to see beyond it.",
+    )
 
 
 class QueryResult(BaseModel):
     model_config = ConfigDict(extra="allow")
-    dataset: str
-    version: str
-    data: list[Column]
-    errors: list[Any]
-    timings: list[str]
-    totalRows: int
-    pagination: QueryPage
+    dataset: str = Field(description="Dataset queried.")
+    version: str = Field(description="Release queried; keep it for later pages.")
+    data: list[Column] = Field(
+        description="Column-oriented results: values at the same index form one row."
+    )
+    errors: list[Any] = Field(description="Upstream errors, preserved as returned.")
+    timings: list[str] = Field(description="Upstream timing notes.")
+    totalRows: int = Field(
+        description="Upstream row metadata; not an authoritative grand total."
+    )
+    pagination: QueryPage = Field(description="Position of this page of rows.")
 
 
 def latest_numeric(versions: list[str]) -> str | None:

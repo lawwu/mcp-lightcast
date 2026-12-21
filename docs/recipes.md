@@ -7,7 +7,7 @@ The snippets below are MCP tool arguments. Start your server using the [quick st
 Tool: `search_skills`
 
 ```json
-{"query": "Python", "limit": 5, "skill_type": "ST1"}
+{"query": "Python", "limit": 5, "skill_types": ["ST1"]}
 ```
 
 Use a returned ID with `get_skill_details` or `get_related_skills`. Avoid guessing skill IDs from names.
@@ -60,7 +60,7 @@ Tool: `get_career_skill_gap`
 }
 ```
 
-Both IDs must belong to the same taxonomy. Use `get_pathways_metadata` to confirm supported dimensions.
+Both IDs must belong to the same taxonomy. Use `get_api_metadata` with `api: "pathways"` to confirm supported dimensions.
 
 ## Benchmark a LOT occupation
 
@@ -88,7 +88,7 @@ Tool: `get_posting_statistics`
 }
 ```
 
-The `when` filter is required. Use `"active"` for current postings or an object with `start` and `end` months for a bounded study. Confirm available months with `get_postings_metadata`. The native filter contract is documented in [US Job Postings](https://docs.lightcast.io/lightcast-api/reference/jpa_post_totals).
+The `when` filter is required. Use `"active"` for current postings or an object with `start` and `end` months for a bounded study. Confirm available months with `get_api_metadata` and `api: "postings"`. The native filter contract is documented in [US Job Postings](https://docs.lightcast.io/lightcast-api/reference/jpa_post_totals).
 
 ## Call through Python
 

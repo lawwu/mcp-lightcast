@@ -4,7 +4,7 @@
 
 [Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.6.1/) · [v0.6.1 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.6.1)
 
-37 MCP tools for Skills, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US Job Postings, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
+31 MCP tools for Skills, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US Job Postings, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
 ## Install v0.6.1
 
@@ -87,15 +87,16 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 
 | Task | Tools |
 | --- | --- |
+| Discover versions, fields, filters and models | `get_api_metadata` |
 | Search, retrieve, and extract skills | `search_skills`, `get_skill_details`, `bulk_retrieve_skills`, `extract_skills_from_text` |
 | Normalize job titles | `search_job_titles`, `normalize_job_title`, `get_job_title_details` |
 | Classify and map occupations | `classify_occupation`, `list_taxonomy_mappings`, `map_taxonomy_concepts` |
 | Compare skills and careers | `query_similarity`, `get_career_next_steps`, `get_career_skill_gap` |
 | Investigate demand and pay | `search_job_postings`, `get_posting_statistics`, `get_posting_rankings`, `get_occupation_benchmark` |
 | Explore employment, wages, and education | Core LMI tools below |
-| Combine APIs | `normalize_title_and_get_skills`, `analyze_job_posting_skills` |
+| Combine APIs | `normalize_title_and_get_skills`, `analyze_job_posting_skills`, `classify_title_and_extract_skills` |
 
-Use metadata tools to discover fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
+Use `get_api_metadata` to discover each API family's fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
 
 ## Core LMI support
 

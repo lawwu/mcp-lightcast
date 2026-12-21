@@ -20,7 +20,7 @@ async def test_catalog_and_resources():
         tools = await client.list_tools()
         resources = await client.list_resources()
         info = await client.read_resource("lightcast://server/info")
-    assert len(tools) == 37
+    assert len(tools) == 31
     assert len(resources) == 2
     assert all(t.annotations.read_only_hint for t in tools)
     assert json.loads(info[0].text)["version"] == package_version("mcp-lightcast")
