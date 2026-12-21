@@ -12,13 +12,16 @@ import pytest
 from fastmcp import Client
 from mcp.shared.exceptions import MCPError
 
+from mcp_lightcast.apis.automation_index import AutomationIndexAPIClient
 from mcp_lightcast.apis.career_pathways import CareerPathwaysAPIClient
 from mcp_lightcast.apis.classification import ClassificationAPIClient
 from mcp_lightcast.apis.companies import CompaniesAPIClient
 from mcp_lightcast.apis.compensation import CompensationAPIClient
+from mcp_lightcast.apis.ddn import DDNAPIClient
 from mcp_lightcast.apis.international_postings import InternationalPostingsAPIClient
 from mcp_lightcast.apis.job_postings import JobPostingsAPIClient
 from mcp_lightcast.apis.occupation_benchmark import OccupationBenchmarkAPIClient
+from mcp_lightcast.apis.occupational_earnings import OccupationalEarningsAPIClient
 from mcp_lightcast.apis.profiles import ProfilesAPIClient
 from mcp_lightcast.apis.projected_occupation_growth import (
     ProjectedOccupationGrowthAPIClient,
@@ -96,6 +99,10 @@ async def test_invalid_list_cursor_is_rejected():
 def _metadata_answer(request: httpx.Request) -> httpx.Response:
     if request.url.path == "/classifications":
         return httpx.Response(200, json={"data": [{"release": "2026.11"}]})
+    if request.url.host == "earnings.emsicloud.com":
+        if request.url.path == "/v1/us":
+            return httpx.Response(200, json=["2025.1", "2025.2", "2024.4"])
+        return httpx.Response(200, json=["2023", "2024"])
     if request.url.path.startswith("/comp/"):
         return httpx.Response(200, json=request.url.path.rsplit("/", 1)[-1])
     return httpx.Response(200, json={"data": {"api": request.url.host}})
@@ -126,7 +133,24 @@ DIRECT = {
     "salary_boosting_skills": lambda: _call(
         SalaryBoostingSkillsAPIClient, "get_api_metadata"
     ),
+    "profiles_ca": lambda: _call(lambda: ProfilesAPIClient("ca"), "get_api_metadata"),
+    "profiles_global": lambda: _call(
+        lambda: ProfilesAPIClient("global"), "get_api_metadata"
+    ),
+    "ddn": lambda: _call(DDNAPIClient, "get_api_metadata"),
+    "automation_index": lambda: _automation_metadata(),
+    "occupational_earnings": lambda: _call(
+        OccupationalEarningsAPIClient, "get_api_metadata", "latest"
+    ),
 }
+
+
+async def _automation_metadata():
+    async with AutomationIndexAPIClient() as client:
+        return {
+            "us": await client.get_api_metadata("us"),
+            "uk": await client.get_api_metadata("uk"),
+        }
 
 
 def _nation(nation):

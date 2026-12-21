@@ -11,18 +11,21 @@ from typing import Annotated, Any, Literal
 from fastmcp import FastMCP
 from pydantic import Field
 
+from ..apis.automation_index import AutomationIndexAPIClient
 from ..apis.base import InvalidArgument
 from ..apis.career_pathways import CareerPathwaysAPIClient
 from ..apis.classification import ClassificationAPIClient
 from ..apis.companies import CompaniesAPIClient
 from ..apis.compensation import CompensationAPIClient
+from ..apis.ddn import DDNAPIClient
 from ..apis.international_postings import (
     InternationalPostingsAPIClient,
     PostingsNation,
 )
 from ..apis.job_postings import JobPostingsAPIClient
 from ..apis.occupation_benchmark import OccupationBenchmarkAPIClient
-from ..apis.profiles import ProfilesAPIClient
+from ..apis.occupational_earnings import OccupationalEarningsAPIClient
+from ..apis.profiles import ProfilesAPIClient, ProfilesNation
 from ..apis.projected_occupation_growth import ProjectedOccupationGrowthAPIClient
 from ..apis.projected_skill_growth import ProjectedSkillGrowthAPIClient
 from ..apis.salary_boosting_skills import SalaryBoostingSkillsAPIClient
@@ -48,8 +51,19 @@ MetadataAPI = Literal[
     "projected_skill_growth",
     "projected_occupation_growth",
     "salary_boosting_skills",
+    "profiles_ca",
+    "profiles_global",
+    "ddn",
+    "automation_index",
+    "occupational_earnings",
 ]
-VERSIONED_APIS = frozenset({"skills", "titles", "classification", "companies"})
+VERSIONED_APIS = frozenset(
+    {"skills", "titles", "classification", "companies", "occupational_earnings"}
+)
+PROFILES_NATIONS: dict[str, ProfilesNation] = {
+    "profiles_ca": "ca",
+    "profiles_global": "global",
+}
 POSTINGS_NATIONS: dict[str, PostingsNation] = {
     "postings_uk": "uk",
     "postings_ca": "ca",
@@ -107,6 +121,22 @@ async def api_metadata(api: MetadataAPI, version: str = "latest") -> dict[str, A
         case "salary_boosting_skills":
             async with SalaryBoostingSkillsAPIClient() as salary_boosting:
                 return await salary_boosting.get_api_metadata()
+        case "profiles_ca" | "profiles_global":
+            nation = PROFILES_NATIONS[api]
+            async with ProfilesAPIClient(nation) as profiles:
+                return await profiles.get_api_metadata()
+        case "ddn":
+            async with DDNAPIClient() as ddn:
+                return await ddn.get_api_metadata()
+        case "automation_index":
+            async with AutomationIndexAPIClient() as automation:
+                return {
+                    "us": await automation.get_api_metadata("us"),
+                    "uk": await automation.get_api_metadata("uk"),
+                }
+        case "occupational_earnings":
+            async with OccupationalEarningsAPIClient() as earnings:
+                return await earnings.get_api_metadata(version)
 
 
 def register_metadata_tools(mcp: FastMCP) -> None:
@@ -125,10 +155,12 @@ def register_metadata_tools(mcp: FastMCP) -> None:
                     "postings_uk, postings_ca, postings_global: that nation's posting "
                     "filters, facets and metrics. compensation: data run and SOC "
                     "version. companies: library version, fields and company count. "
-                    "profiles: US profile filters, facets and metrics. "
-                    "projected_skill_growth, projected_occupation_growth, "
-                    "salary_boosting_skills: model and taxonomy versions and "
-                    "dimensions."
+                    "profiles, profiles_ca, profiles_global: that nation's profile "
+                    "filters, facets and metrics. projected_skill_growth, "
+                    "projected_occupation_growth, salary_boosting_skills, ddn: model "
+                    "and taxonomy versions and dimensions. automation_index: US and "
+                    "UK occupation taxonomies. occupational_earnings: dataruns and "
+                    "a datarun's earnings years."
                 )
             ),
         ],
@@ -136,10 +168,11 @@ def register_metadata_tools(mcp: FastMCP) -> None:
             Text,
             Field(
                 description=(
-                    "Version to describe, for skills, titles, classification and "
-                    "companies only: a taxonomy or library version, or a classifier "
-                    "release from list_classification_releases. 'latest' resolves "
-                    "the newest."
+                    "Version to describe, for skills, titles, classification, "
+                    "companies and occupational_earnings only: a taxonomy or library "
+                    "version, a classifier release from list_classification_releases, "
+                    "or an earnings datarun such as 2025.2. 'latest' resolves the "
+                    "newest."
                 )
             ),
         ] = "latest",

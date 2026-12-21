@@ -15,16 +15,19 @@ from .icon import ICON_DATA_URI
 from .landing_page import HEADERS as LANDING_PAGE_HEADERS
 from .landing_page import render_landing_page
 from .settings import get_server_settings
+from .tools.automation_index_tools import register_automation_index_tools
 from .tools.classification_tools import register_classification_tools
 from .tools.companies_tools import register_companies_tools
 from .tools.compensation_tools import register_compensation_tools
 from .tools.core_lmi_tools import register_core_lmi_tools
+from .tools.ddn_tools import register_ddn_tools
 from .tools.international_postings_tools import (
     register_international_postings_tools,
 )
 from .tools.job_postings_tools import register_job_postings_tools
 from .tools.metadata_tools import register_metadata_tools
 from .tools.occupation_benchmark_tools import register_occupation_benchmark_tools
+from .tools.occupational_earnings_tools import register_occupational_earnings_tools
 from .tools.profiles_tools import register_profiles_tools
 from .tools.projected_occupation_growth_tools import (
     register_projected_occupation_growth_tools,
@@ -87,6 +90,9 @@ def create_server(
         register_projected_skill_growth_tools,
         register_salary_boosting_skills_tools,
         register_projected_occupation_growth_tools,
+        register_ddn_tools,
+        register_automation_index_tools,
+        register_occupational_earnings_tools,
     ):
         register(mcp)
 
@@ -123,10 +129,13 @@ def create_server(
                 "UK, Canada and Global Job Postings",
                 "Compensation",
                 "Companies",
-                "US Profiles (aggregates)",
+                "US, Canada and Global Profiles (aggregates)",
                 "Projected Skill Growth",
                 "Salary Boosting Skills",
                 "Projected Occupation Growth",
+                "Defining, Distinguishing & Necessary Skills",
+                "Occupation Automation Index",
+                "Occupational Earnings",
             ],
             "documentation": "https://lawwu.github.io/mcp-lightcast/",
             "authentication": "OAuth2 client credentials",

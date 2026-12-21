@@ -1,6 +1,6 @@
 # Choose the right tool
 
-Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark`, `pathways`, `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles`, `projected_skill_growth`, `projected_occupation_growth` or `salary_boosting_skills`. Only `skills`, `titles`, `classification` and `companies` take a `version`. Use returned IDs in follow-up calls.
+Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark`, `pathways`, `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles`, `projected_skill_growth`, `projected_occupation_growth`, `salary_boosting_skills`, `profiles_ca`, `profiles_global`, `ddn`, `automation_index` or `occupational_earnings`. Only `skills`, `titles`, `classification`, `companies` and `occupational_earnings` (a datarun) take a `version`. Use returned IDs in follow-up calls.
 
 ## Skills and titles
 
@@ -33,6 +33,9 @@ Extraction finds mentions in text. It does not tell you everything a person with
 | Will demand for this skill grow over the next two years? | [`get_projected_skill_growth`](reference/tools.md#get_projected_skill_growth) |
 | How is employment in this occupation projected to grow? | [`get_projected_occupation_growth`](reference/tools.md#get_projected_occupation_growth) |
 | Which skills are associated with higher pay in this occupation? | [`get_salary_boosting_skills`](reference/tools.md#get_salary_boosting_skills) |
+| Which skills define this occupation, set it apart, or are expected of it? | [`get_occupation_ddn_skills`](reference/tools.md#get_occupation_ddn_skills) |
+| Which occupations is this skill core to? | [`get_skill_ddn_occupations`](reference/tools.md#get_skill_ddn_occupations) |
+| How exposed is this occupation to automation? | [`get_occupation_automation_index`](reference/tools.md#get_occupation_automation_index) |
 | Which occupations are similar? | [`query_similarity`](reference/tools.md#query_similarity) with `soc`, `onet`, or `lotocc` |
 | What could be a next career step? | [`get_career_next_steps`](reference/tools.md#get_career_next_steps) |
 | What is the skill gap between two occupations? | [`get_career_skill_gap`](reference/tools.md#get_career_skill_gap) |
@@ -41,7 +44,7 @@ Extraction finds mentions in text. It does not tell you everything a person with
 
 The Similarity API returns model scores and can return warnings when evidence is insufficient. Its scores are model outputs, not guarantees of an individual’s career outcome. See [Lightcast’s model documentation](https://docs.lightcast.io/lightcast-api/reference/overview-similarity).
 
-Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills are model outputs as well, and each needs its own scope. A skill growth projection covers two years and can be narrowed to one LOT specialized occupation. An occupation growth projection takes a LOT occupation or specialized occupation code and reports one- to ten-year growth, for the service's default region or for one US state by FIPS code. Salary boosting skills take an occupation code as SOC, O*NET, LOT occupation, or LOT specialized occupation, and the code's format is checked before any request. Both services return a warning, not a number or a skill list, when a valid ID has too little data.
+Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills are model outputs as well, and each needs its own scope. A skill growth projection covers two years and can be narrowed to one LOT specialized occupation. An occupation growth projection takes a LOT occupation or specialized occupation code and reports one- to ten-year growth, for the service's default region or for one US state by FIPS code. Salary boosting skills take an occupation code as SOC, O*NET, LOT occupation, or LOT specialized occupation, and the code's format is checked before any request. Both services return a warning, not a number or a skill list, when a valid ID has too little data. Defining, Distinguishing & Necessary Skills behaves the same way and can model the US, UK, or Canada at a junior, intermediate, or senior level. The Automation Index is 100-based: above 100 is above-average automation risk, and a `null` means the code is not in the data.
 
 ## Labor-market data
 
@@ -59,7 +62,9 @@ Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills 
 | What does this occupation pay here, and with this much experience? | [`estimate_compensation`](reference/tools.md#estimate_compensation), [`estimate_compensation_by_experience`](reference/tools.md#estimate_compensation_by_experience) |
 | How does pay compare across metro areas? | [`compare_compensation_by_msa`](reference/tools.md#compare_compensation_by_msa) |
 | Which company is this raw employer name? | [`search_companies`](reference/tools.md#search_companies), [`normalize_company_name`](reference/tools.md#normalize_company_name) |
-| How many people have this profile, and what are their top skills or employers? | [`get_profile_statistics`](reference/tools.md#get_profile_statistics), [`get_profile_rankings`](reference/tools.md#get_profile_rankings) |
+| How many people in the US, Canada, or worldwide have this profile, and what are their top skills or employers? | [`get_profile_statistics`](reference/tools.md#get_profile_statistics), [`get_profile_rankings`](reference/tools.md#get_profile_rankings) |
+| What do jobs in this occupation pay, by percentile, in these US areas? | [`get_occupation_wage_percentiles`](reference/tools.md#get_occupation_wage_percentiles) |
+| How many US jobs pay at or below this wage, and in which occupations? | [`estimate_employment_at_wage`](reference/tools.md#estimate_employment_at_wage) |
 
 </div>
 
@@ -67,7 +72,7 @@ Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postin
 
 Compensation estimates need Lightcast title IDs or SOC codes. Set at most one region: `state`, `msa`, or `counties`. Without one, the estimate is national. Find MSA and county codes with [`search_compensation_geographies`](reference/tools.md#search_compensation_geographies). When there is too little data, the service returns HTTP 400 rather than a number. A `null` median in an MSA comparison means the area has too little employment to report. It never means zero pay.
 
-US Profiles tools return only counts and rankings. They never return a person's profile. Company normalization is quota-limited; the base tier allows 10 requests a year. Search the company library first when a name is close enough. See [API coverage](api-coverage.md) for scopes and skipped families. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
+Profile tools take a `nation` (`us`, `ca`, or `global`) and return only counts and rankings. They never return a person's profile. Estimated wages are a US-only metric. Occupational Earnings answers US wage questions from a quarterly datarun: [`get_occupation_wage_percentiles`](reference/tools.md#get_occupation_wage_percentiles) and [`estimate_employment_at_wage`](reference/tools.md#estimate_employment_at_wage) take FIPS or ZIP areas and detailed SOC codes, use the newest datarun unless you pass one, and report the datarun and year they used. Company normalization is quota-limited; the base tier allows 10 requests a year. Search the company library first when a name is close enough. See [API coverage](api-coverage.md) for scopes and skipped families. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
 
 ## Combined workflows
 
@@ -77,7 +82,7 @@ US Profiles tools return only counts and rankings. They never return a person's 
 
 [`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 49 tools.
+See the [complete input schemas](reference/tools.md) for all 54 tools.
 
 ## Core LMI
 
