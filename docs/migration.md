@@ -1,5 +1,17 @@
 # Migration guide
 
+## Upgrading from 0.6 to 0.7 (unreleased)
+
+This release changes tool names and one input after an MCP quality audit. Refresh the tool catalog if your MCP client caches schemas. The catalog has 31 tools instead of 37. Python 3.14 or newer is still required.
+
+| Before | Now |
+| --- | --- |
+| `get_skills_metadata`, `get_titles_metadata`, `get_postings_metadata`, `get_classification_metadata`, `get_similarity_metadata`, `get_benchmark_metadata`, `get_pathways_metadata` | `get_api_metadata` with `api` set to `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark` or `pathways`. `version` applies to `skills`, `titles` and `classification`. |
+| `normalize_title_and_extract_skills` | `classify_title_and_extract_skills`, same inputs and result. The Python function keeps its old name as an alias. |
+| `skill_type: "ST1,ST2"` on `search_skills` and `normalize_title_and_get_skills` | `skill_types: ["ST1", "ST2"]` |
+
+Every tool parameter now has a description in its schema, the server reports a display title and icon, and invalid list cursors are rejected with error -32602. Results are unchanged.
+
 ## Upgrading from 0.5 to 0.6
 
 Install 0.6.1; 0.6.0 was not published to PyPI. There are no tool, configuration or

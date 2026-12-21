@@ -28,6 +28,10 @@ class LightcastConfig(BaseSettings):
     core_lmi_url: str = Field(
         default="https://agnitio.emsicloud.com", alias="LIGHTCAST_CORE_LMI_URL"
     )
+    occupational_earnings_url: str = Field(
+        default="https://earnings.emsicloud.com",
+        alias="LIGHTCAST_OCCUPATIONAL_EARNINGS_URL",
+    )
     core_lmi_requests_per_second: float = Field(
         default=1, gt=0, alias="LIGHTCAST_CORE_LMI_REQUESTS_PER_SECOND"
     )

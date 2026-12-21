@@ -21,6 +21,7 @@ nav:
       - Deployment: deployment.md
   - Reference:
       - MCP tools: reference/tools.md
+      - API coverage: api-coverage.md
       - Architecture: architecture.md
       - API compatibility review: review.md
       - MCP practices: mcp-review.md

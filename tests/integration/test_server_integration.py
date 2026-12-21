@@ -20,7 +20,7 @@ async def test_catalog_and_resources():
         tools = await client.list_tools()
         resources = await client.list_resources()
         info = await client.read_resource("lightcast://server/info")
-    assert len(tools) == 37
+    assert len(tools) == 54
     uris = {str(resource.uri) for resource in resources}
     assert {"lightcast://server/info", "lightcast://server/health"} <= uris
     # The rest are the bundled skills (SKILL.md plus a manifest each); see test_skills.

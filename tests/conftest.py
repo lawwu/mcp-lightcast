@@ -56,6 +56,9 @@ def isolated_environment(monkeypatch, request):
         monkeypatch.setenv("LIGHTCAST_API_SCOPES", "{}")
         monkeypatch.setenv("LIGHTCAST_REQUESTS_PER_SECOND", "100000")
         monkeypatch.setenv("LIGHTCAST_CORE_LMI_URL", "https://agnitio.emsicloud.com")
+        monkeypatch.setenv(
+            "LIGHTCAST_OCCUPATIONAL_EARNINGS_URL", "https://earnings.emsicloud.com"
+        )
         monkeypatch.setenv("LIGHTCAST_CORE_LMI_REQUESTS_PER_SECOND", "100000")
 
         def guarded_transport(original):

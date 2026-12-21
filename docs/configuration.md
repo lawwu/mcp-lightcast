@@ -11,9 +11,10 @@ The installed package and repository checkout use the same configuration. Proces
 | `LIGHTCAST_CLIENT_SECRET` | Required in environment mode | OAuth client secret |
 | `LIGHTCAST_OAUTH_SCOPE` | `emsi_open` | Scope for Skills and Titles; free-tier accounts may need `lightcast_open_free` |
 | `LIGHTCAST_OAUTH_URL` | `https://auth.emsicloud.com/connect/token` | Token endpoint |
-| `LIGHTCAST_BASE_URL` | `https://api.lightcast.io` | Root for all API families except Classification and Core LMI |
+| `LIGHTCAST_BASE_URL` | `https://api.lightcast.io` | Root for all API families except Classification, Core LMI and Occupational Earnings |
 | `LIGHTCAST_CLASSIFICATION_URL` | `https://classification.emsicloud.com` | Classification root |
 | `LIGHTCAST_CORE_LMI_URL` | `https://agnitio.emsicloud.com` | Core LMI root |
+| `LIGHTCAST_OCCUPATIONAL_EARNINGS_URL` | `https://earnings.emsicloud.com` | Occupational Earnings root |
 | `LIGHTCAST_CORE_LMI_REQUESTS_PER_SECOND` | `1` | Separate Core LMI request spacing |
 | `LIGHTCAST_API_SCOPES` | `{}` | JSON object overriding scopes by API family |
 | `LIGHTCAST_REQUESTS_PER_SECOND` | `5` | Per-service request rate within this process, except Core LMI |
@@ -30,6 +31,16 @@ The installed package and repository checkout use the same configuration. Proces
 | Occupation Benchmark | `occupation-benchmark` |
 | Career Pathways | `career-pathways` |
 | US Job Postings | `postings:us` |
+| UK, Canada, Global Job Postings | `postings:uk`, `postings:ca`, `postings:global` |
+| Compensation | `emsiauth` |
+| Companies | `LIGHTCAST_OAUTH_SCOPE` |
+| US, Canada, Global Profiles | `profiles:us`, `profiles:ca`, `profiles:global` |
+| Projected Skill Growth | `projected-skill-growth` |
+| Salary Boosting Skills | `salary-boosting-skills` |
+| Projected Occupation Growth | `projected-occupation-growth` |
+| Defining, Distinguishing & Necessary Skills | `ddn` |
+| Occupation Automation Index | `automation-index` |
+| Occupational Earnings | `occearn` |
 | Core LMI | `agnitio` |
 
 For an account assigned `lightcast_open` for Classification:
@@ -37,6 +48,8 @@ For an account assigned `lightcast_open` for Classification:
 ```dotenv
 LIGHTCAST_API_SCOPES={"classification":"lightcast_open"}
 ```
+
+Override keys for the newer families are `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles_us`, `projected_skill_growth`, `salary_boosting_skills`, `projected_occupation_growth`, `profiles_ca`, `profiles_global`, `ddn`, `automation_index`, and `occupational_earnings`. The [API coverage](api-coverage.md) page explains the Canada postings scope, where Lightcast's documents disagree.
 
 Tokens are cached separately for each credential pair, OAuth endpoint, and requested scope. A successful token request does not establish entitlement to every endpoint. Normalization, extraction, postings, and premium datasets may have additional permissions or quotas. See [Lightcast authentication](https://docs.lightcast.io/lightcast-api/docs/authentication-guide).
 

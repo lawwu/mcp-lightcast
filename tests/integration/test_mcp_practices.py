@@ -21,7 +21,7 @@ async def test_both_protocol_eras_and_stable_catalog(mode, version):
         assert client.server_info.version == package_version("mcp-lightcast")
         assert "Core LMI" in client.instructions
     assert [t.name for t in first] == [t.name for t in second]
-    assert len(first) == 37
+    assert len(first) == 54
     assert all(
         t.annotations.read_only_hint and t.annotations.idempotent_hint for t in first
     )
@@ -149,8 +149,18 @@ async def test_invalid_core_arguments_fail_before_network(name, args):
         ("query_similarity", {"model": "soc", "input": ["15-1252"]}, "single"),
         (
             "normalize_title_and_get_skills",
-            {"raw_title": "Developer", "skill_type": "ST1,"},
-            "nonempty",
+            {"raw_title": "Developer", "skill_types": ["ST1,"]},
+            "pattern",
+        ),
+        (
+            "search_skills",
+            {"query": "Python", "skill_types": []},
+            "at least 1",
+        ),
+        (
+            "get_api_metadata",
+            {"api": "postings", "version": "2026.1"},
+            "not versioned",
         ),
         ("search_skills", {"query": "   "}, "pattern"),
     ],
@@ -174,7 +184,9 @@ async def test_rate_error_exposes_only_safe_wait_time(api_mock, delay, hint):
         status_code=429, headers={"Retry-After": delay}, text="private-body"
     )
     async with Client(mcp) as client:
-        result = await client.call_tool("get_skills_metadata", {}, raise_on_error=False)
+        result = await client.call_tool(
+            "get_api_metadata", {"api": "skills"}, raise_on_error=False
+        )
     assert result.is_error
     text = result.content[0].text
     assert hint in text and "skills" in text and "private" not in text

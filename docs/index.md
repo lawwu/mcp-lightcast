@@ -32,8 +32,8 @@ Python 3.14+ · Local or HTTP · Open source
 </div>
 
 <div class="stats">
-<div><strong>37</strong><span>purposeful MCP tools</span></div>
-<div><strong>8</strong><span>Lightcast API families</span></div>
+<div><strong>54</strong><span>purposeful MCP tools</span></div>
+<div><strong>22</strong><span>Lightcast API families</span></div>
 <div><strong>1</strong><span>connection for your assistant</span></div>
 </div>
 
