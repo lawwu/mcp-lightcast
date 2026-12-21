@@ -30,6 +30,13 @@ The installed package and repository checkout use the same configuration. Proces
 | Occupation Benchmark | `occupation-benchmark` |
 | Career Pathways | `career-pathways` |
 | US Job Postings | `postings:us` |
+| UK, Canada, Global Job Postings | `postings:uk`, `postings:ca`, `postings:global` |
+| Compensation | `emsiauth` |
+| Companies | `LIGHTCAST_OAUTH_SCOPE` |
+| US Profiles | `profiles:us` |
+| Projected Skill Growth | `projected-skill-growth` |
+| Salary Boosting Skills | `salary-boosting-skills` |
+| Projected Occupation Growth | `projected-occupation-growth` |
 | Core LMI | `agnitio` |
 
 For an account assigned `lightcast_open` for Classification:
@@ -37,6 +44,8 @@ For an account assigned `lightcast_open` for Classification:
 ```dotenv
 LIGHTCAST_API_SCOPES={"classification":"lightcast_open"}
 ```
+
+Override keys for the newer families are `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles_us`, `projected_skill_growth`, `salary_boosting_skills`, and `projected_occupation_growth`. The [API coverage](api-coverage.md) page explains the Canada postings scope, where Lightcast's documents disagree.
 
 Tokens are cached separately for each credential pair, OAuth endpoint, and requested scope. A successful token request does not establish entitlement to every endpoint. Normalization, extraction, postings, and premium datasets may have additional permissions or quotas. See [Lightcast authentication](https://docs.lightcast.io/lightcast-api/docs/authentication-guide).
 

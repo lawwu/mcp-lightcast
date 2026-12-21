@@ -4,7 +4,7 @@
 
 [Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.6.1/) · [v0.6.1 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.6.1)
 
-31 MCP tools for Skills, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US Job Postings, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
+49 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
 ## Install v0.6.1
 
@@ -94,9 +94,14 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 | Compare skills and careers | `query_similarity`, `get_career_next_steps`, `get_career_skill_gap` |
 | Investigate demand and pay | `search_job_postings`, `get_posting_statistics`, `get_posting_rankings`, `get_occupation_benchmark` |
 | Explore employment, wages, and education | Core LMI tools below |
+| Investigate demand outside the US | `search_international_job_postings`, `get_international_posting_statistics`, `get_international_posting_rankings`, `get_international_job_posting`, `search_international_posting_taxonomy` |
+| Estimate salaries | `estimate_compensation`, `estimate_compensation_by_experience`, `compare_compensation_by_msa`, `search_compensation_geographies` |
+| Identify employers | `search_companies`, `get_company_details`, `bulk_retrieve_companies`, `normalize_company_name` |
+| Size talent supply | `get_profile_statistics`, `get_profile_rankings` |
+| Forecast skill and occupation demand, and find pay-raising skills | `get_projected_skill_growth`, `get_projected_occupation_growth`, `get_salary_boosting_skills` |
 | Combine APIs | `normalize_title_and_get_skills`, `analyze_job_posting_skills`, `classify_title_and_extract_skills` |
 
-Use `get_api_metadata` to discover each API family's fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
+Each API family needs its own Lightcast license and OAuth scope. [API coverage](https://lawwu.github.io/mcp-lightcast/api-coverage/) lists which families the server implements, the scope each one uses, and the families it skips. Use `get_api_metadata` to discover each API family's fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
 
 ## Core LMI support
 

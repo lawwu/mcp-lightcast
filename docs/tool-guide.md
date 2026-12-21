@@ -1,6 +1,6 @@
 # Choose the right tool
 
-Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark` or `pathways`. Use returned IDs in follow-up calls.
+Start with metadata when you need to discover valid fields, models, datasets, or taxonomy versions. [`get_api_metadata`](reference/tools.md#get_api_metadata) covers every API family except Core LMI, which has its own discovery tools; pass `api` as `skills`, `titles`, `postings`, `classification`, `similarity`, `benchmark`, `pathways`, `postings_uk`, `postings_ca`, `postings_global`, `compensation`, `companies`, `profiles`, `projected_skill_growth`, `projected_occupation_growth` or `salary_boosting_skills`. Only `skills`, `titles`, `classification` and `companies` take a `version`. Use returned IDs in follow-up calls.
 
 ## Skills and titles
 
@@ -30,6 +30,9 @@ Extraction finds mentions in text. It does not tell you everything a person with
 | Which LOT occupations fit a title and description? | [`classify_occupation`](reference/tools.md#classify_occupation) |
 | How do IDs map between taxonomies? | [`list_taxonomy_mappings`](reference/tools.md#list_taxonomy_mappings), then [`map_taxonomy_concepts`](reference/tools.md#map_taxonomy_concepts) |
 | Which skills are associated with this occupation? | [`query_similarity`](reference/tools.md#query_similarity) with `lotspecocc-skill` |
+| Will demand for this skill grow over the next two years? | [`get_projected_skill_growth`](reference/tools.md#get_projected_skill_growth) |
+| How is employment in this occupation projected to grow? | [`get_projected_occupation_growth`](reference/tools.md#get_projected_occupation_growth) |
+| Which skills are associated with higher pay in this occupation? | [`get_salary_boosting_skills`](reference/tools.md#get_salary_boosting_skills) |
 | Which occupations are similar? | [`query_similarity`](reference/tools.md#query_similarity) with `soc`, `onet`, or `lotocc` |
 | What could be a next career step? | [`get_career_next_steps`](reference/tools.md#get_career_next_steps) |
 | What is the skill gap between two occupations? | [`get_career_skill_gap`](reference/tools.md#get_career_skill_gap) |
@@ -37,6 +40,8 @@ Extraction finds mentions in text. It does not tell you everything a person with
 </div>
 
 The Similarity API returns model scores and can return warnings when evidence is insufficient. Its scores are model outputs, not guarantees of an individual’s career outcome. See [Lightcast’s model documentation](https://docs.lightcast.io/lightcast-api/reference/overview-similarity).
+
+Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills are model outputs as well, and each needs its own scope. A skill growth projection covers two years and can be narrowed to one LOT specialized occupation. An occupation growth projection takes a LOT occupation or specialized occupation code and reports one- to ten-year growth, for the service's default region or for one US state by FIPS code. Salary boosting skills take an occupation code as SOC, O*NET, LOT occupation, or LOT specialized occupation, and the code's format is checked before any request. Both services return a warning, not a number or a skill list, when a valid ID has too little data.
 
 ## Labor-market data
 
@@ -48,10 +53,21 @@ The Similarity API returns model scores and can return warnings when evidence is
 | How many matching postings exist? | [`get_posting_statistics`](reference/tools.md#get_posting_statistics) |
 | What are the top skills or employers? | [`get_posting_rankings`](reference/tools.md#get_posting_rankings) |
 | What does an occupation’s salary or demand look like? | [`get_occupation_benchmark`](reference/tools.md#get_occupation_benchmark) |
+| Which UK, Canadian, or global postings match these filters? | [`search_international_job_postings`](reference/tools.md#search_international_job_postings) |
+| How many postings, or which top skills and employers, outside the US? | [`get_international_posting_statistics`](reference/tools.md#get_international_posting_statistics), [`get_international_posting_rankings`](reference/tools.md#get_international_posting_rankings) |
+| Which ID does a UK, Canadian, or global filter expect? | [`search_international_posting_taxonomy`](reference/tools.md#search_international_posting_taxonomy) |
+| What does this occupation pay here, and with this much experience? | [`estimate_compensation`](reference/tools.md#estimate_compensation), [`estimate_compensation_by_experience`](reference/tools.md#estimate_compensation_by_experience) |
+| How does pay compare across metro areas? | [`compare_compensation_by_msa`](reference/tools.md#compare_compensation_by_msa) |
+| Which company is this raw employer name? | [`search_companies`](reference/tools.md#search_companies), [`normalize_company_name`](reference/tools.md#normalize_company_name) |
+| How many people have this profile, and what are their top skills or employers? | [`get_profile_statistics`](reference/tools.md#get_profile_statistics), [`get_profile_rankings`](reference/tools.md#get_profile_rankings) |
 
 </div>
 
-Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
+Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postings"` to discover supported filters and metrics. UK, Canada, and Global postings take a `nation` argument and use the same `when` rule; their other filter fields differ by country, so look them up first with `api: "postings_uk"`, `"postings_ca"`, or `"postings_global"`. Each nation needs its own license and scope.
+
+Compensation estimates need Lightcast title IDs or SOC codes. Set at most one region: `state`, `msa`, or `counties`. Without one, the estimate is national. Find MSA and county codes with [`search_compensation_geographies`](reference/tools.md#search_compensation_geographies). When there is too little data, the service returns HTTP 400 rather than a number. A `null` median in an MSA comparison means the area has too little employment to report. It never means zero pay.
+
+US Profiles tools return only counts and rankings. They never return a person's profile. Company normalization is quota-limited; the base tier allows 10 requests a year. Search the company library first when a name is close enough. See [API coverage](api-coverage.md) for scopes and skipped families. Every posting query requires `filters.when`: either `"active"` or a `{ "start": "2026-10", "end": "2026-10" }` range. Benchmark IDs must be LOT occupations or specialized occupations; SOC codes do not belong in this endpoint.
 
 ## Combined workflows
 
@@ -61,7 +77,7 @@ Use [`get_api_metadata`](reference/tools.md#get_api_metadata) with `api: "postin
 
 [`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 31 tools.
+See the [complete input schemas](reference/tools.md) for all 49 tools.
 
 ## Core LMI
 
