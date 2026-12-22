@@ -1,6 +1,6 @@
 # Migration guide
 
-## Upgrading from 0.6 to 0.7 (unreleased)
+## Upgrading from 0.6 to 0.7
 
 This release changes tool names and one input after an MCP quality audit. Refresh the tool catalog if your MCP client caches schemas. The catalog has 55 tools instead of 37: one metadata tool replaces seven, and the rest cover new API families. Python 3.14 or newer is still required.
 
@@ -13,6 +13,10 @@ This release changes tool names and one input after an MCP quality audit. Refres
 Every tool parameter now has a description in its schema, the server reports a display title and icon, and invalid list cursors are rejected with error -32602. Results are unchanged.
 
 The server now also lists [analysis skills](skills.md) as `skill://` resources, two for each skill. A client that lists every resource will see them beside `lightcast://server/info` and `lightcast://server/health`.
+
+- **Access.** Most new API families need their own Lightcast scope. See [API coverage](api-coverage.md) for each one.
+- **FastMCP.** The minimum version is now 4.2.2.
+- **Docker.** Change a pinned `0.6` image tag to `0.7.0` for this release or `0.7` to follow the new minor series.
 
 ## Upgrading from 0.5 to 0.6
 
