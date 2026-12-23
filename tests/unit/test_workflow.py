@@ -5,9 +5,11 @@ import json
 import httpx
 import jsonschema
 import pytest
+from fastmcp import Client
 
 from mcp_lightcast import workflows
 from mcp_lightcast.apis.base import APIError
+from mcp_lightcast.server import mcp
 from mcp_lightcast.tools.normalize_title_get_skills import TitleNormalizationWorkflow
 
 
@@ -57,6 +59,20 @@ async def test_complete_workflow_deduplicates_and_keeps_provenance(api_mock):
     assert result.skills[0]["score"] == 0.9
     assert result.skills[0]["source_occupations"] == ["A", "B"]
     assert api_mock.get_requests()[2].url.path == "/similarity/models/lotspecocc-skill"
+
+
+@pytest.mark.parametrize("args,cutoff", [({}, 0.5), ({"min_skill_score": 0.2}, 0.2)])
+async def test_similarity_cutoff_reaches_the_service(api_mock, args, cutoff):
+    add_title(api_mock)
+    add_occupations(api_mock, ["A"])
+    api_mock.add_response(json={"data": [{"id": "KS1", "score": 0.6}]})
+    async with Client(mcp) as client:
+        await client.call_tool(
+            "normalize_title_and_get_skills",
+            {"raw_title": "Developer", "classification_version": "2026.11", **args},
+        )
+    body = json.loads(api_mock.get_requests()[2].content)
+    assert body["filter"]["minScore"] == cutoff
 
 
 async def test_partial_result_does_not_claim_success(api_mock):

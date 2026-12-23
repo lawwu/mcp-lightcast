@@ -103,8 +103,15 @@ def register_skills_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(tags={"similarity"}, annotations=READ_ONLY)
     async def find_similar_skills(
-        skill_id: SkillID, limit: Limit = 10
+        skill_id: SkillID,
+        limit: Limit = 10,
+        min_score: Annotated[
+            Confidence,
+            Field(
+                description="Minimum similarity score, 0 to 1. Weaker matches are left out; lower it to see them."
+            ),
+        ] = 0.5,
     ) -> dict[str, Any]:
         """Find similar skills with similarity scores. Requires the separate Similarity API subscription."""
         async with SimilarityAPIClient() as client:
-            return await client.query_model("skill", skill_id, limit)
+            return await client.query_model("skill", skill_id, limit, min_score)

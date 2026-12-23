@@ -2,7 +2,7 @@
 
 The server ships eleven skills: step-by-step instructions that show an assistant how to combine the tools for common labor-market questions. A skill sets the call order and the IDs to carry between calls. It also says how to read partial results, warnings and quota errors.
 
-Skills are served through the MCP skills extension (`io.modelcontextprotocol/skills`). Each one is a read-only resource at `skill://<name>/SKILL.md`, with a manifest at `skill://<name>/_manifest`. Clients that support the extension discover them automatically. Any MCP client can also list and read them as ordinary resources. Reading a skill needs no Lightcast credentials and makes no Lightcast request.
+Skills are served through the MCP skills extension (`io.modelcontextprotocol/skills`). Each one is a read-only resource at `skill://<name>/SKILL.md`, with a manifest at `skill://<name>/_manifest`. Clients that support the extension discover them automatically. Any MCP client can also list and read them as ordinary resources. For clients that support only tools, the `get_analysis_skill` tool returns the same text; set `MCP_SKILL_TOOL=false` to remove it. Reading a skill needs no Lightcast credentials and makes no Lightcast request.
 
 | Skill | Use it for | Main tools |
 | --- | --- | --- |

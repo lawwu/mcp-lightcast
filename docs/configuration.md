@@ -19,7 +19,7 @@ The installed package and repository checkout use the same configuration. Proces
 | `LIGHTCAST_API_SCOPES` | `{}` | JSON object overriding scopes by API family |
 | `LIGHTCAST_REQUESTS_PER_SECOND` | `5` | Per-service request rate within this process, except Core LMI |
 | `LIGHTCAST_TIMEOUT` | `30` | Request timeout in seconds |
-| `LIGHTCAST_MAX_RETRIES` | `2` | Retries for transient gateway failures and short `Retry-After` responses |
+| `LIGHTCAST_MAX_RETRIES` | `2` | Retries for failed connections, transient gateway failures and short `Retry-After` responses |
 
 ## API scopes
 
@@ -57,7 +57,7 @@ See [credential providers](credentials.md) for optional HTTP headers and custom 
 
 ## Server options
 
-`MCP_SERVER_NAME` defaults to `lightcast-mcp-server`. `MASK_ERROR_DETAILS=true` hides unexpected tool exception details; sanitized API and authentication errors remain actionable. The CLI supports `--log-level`, `--quiet`, `--host`, `--port`, `--transport`, and `--validate-config`.
+`MCP_SERVER_NAME` defaults to `lightcast-mcp-server`. `MASK_ERROR_DETAILS=true` hides unexpected tool exception details; sanitized API and authentication errors remain actionable. `MCP_SKILL_TOOL=false` removes the `get_analysis_skill` tool, if your clients already load [analysis skills](skills.md) another way. The CLI supports `--log-level`, `--quiet`, `--host`, `--port`, `--transport`, and `--validate-config`.
 
 ## Versions that mean different things
 
@@ -76,6 +76,6 @@ Combined workflows expose separate version parameters. Do not pass a Skills taxo
 
 The client spaces requests across short-lived clients for each service. Limits are process-local; multiple server processes still share your account quota.
 
-A `401` refreshes only the token for the affected scope and retries once. `403` fails immediately. `502`, `503`, and `504` use bounded backoff. `429` is retried only when `Retry-After` is present and at most five seconds. For longer waits, the MCP error includes the service and validated retry delay. If timing is unavailable, check your account quota. Python callers can also inspect the reset headers in `RateLimitError.response_data`.
+A `401` refreshes only the token for the affected scope and retries once. `403` fails immediately. `502`, `503`, `504` and connections that could not be opened use bounded backoff. Token requests are retried only when the connection could not be opened. Read timeouts and connections dropped mid-request are not retried, because Lightcast may already have counted the request against your quota. `429` is retried only when `Retry-After` is present and at most five seconds. For longer waits, the MCP error includes the service and validated retry delay. If timing is unavailable, check your account quota. Python callers can also inspect the reset headers in `RateLimitError.response_data`.
 
 The HTTP CLI enables Host/Origin protection. Trusted reverse-proxy hosts and browser origins can be supplied through `FASTMCP_HTTP_ALLOWED_HOSTS` and `FASTMCP_HTTP_ALLOWED_ORIGINS` as JSON arrays. See [MCP practices](mcp-review.md) before exposing the server to other users.

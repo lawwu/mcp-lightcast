@@ -42,7 +42,7 @@ Extraction finds mentions in text. It does not tell you everything a person with
 
 </div>
 
-The Similarity API returns model scores and can return warnings when evidence is insufficient. Its scores are model outputs, not guarantees of an individual’s career outcome. See [Lightcast’s model documentation](https://docs.lightcast.io/lightcast-api/reference/overview-similarity).
+The Similarity API returns model scores and can return warnings when evidence is insufficient. [`find_similar_skills`](reference/tools.md#find_similar_skills) and [`query_similarity`](reference/tools.md#query_similarity) leave out matches scoring below `min_score`, 0.5 by default; lower it to see weaker matches. Scores are model outputs, not guarantees of an individual’s career outcome. See [Lightcast’s model documentation](https://docs.lightcast.io/lightcast-api/reference/overview-similarity).
 
 Projected Skill Growth, Projected Occupation Growth, and Salary Boosting Skills are model outputs as well, and each needs its own scope. A skill growth projection covers two years and can be narrowed to one LOT specialized occupation. An occupation growth projection takes a LOT occupation or specialized occupation code and reports one- to ten-year growth, for the service's default region or for one US state by FIPS code. Salary boosting skills take an occupation code as SOC, O*NET, LOT occupation, or LOT specialized occupation, and the code's format is checked before any request. Both services return a warning, not a number or a skill list, when a valid ID has too little data. Defining, Distinguishing & Necessary Skills behaves the same way and can model the US, UK, or Canada at a junior, intermediate, or senior level. The US Automation Index is 100-based: above 100 is above-average automation risk. The UK index is a different measure, the share of working time (0–100%) spent on tasks at high risk, so don’t compare the two. A `null` means the code is not in that dataset.
 
@@ -77,13 +77,13 @@ Profile tools take a `nation` (`us`, `ca`, or `global`) and return only counts a
 
 ## Combined workflows
 
-[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass `skill_types` as a list such as `["ST1", "ST2"]`. This adds a Skills lookup. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
+[`normalize_title_and_get_skills`](reference/tools.md#normalize_title_and_get_skills) performs normalization, LOT classification, and Similarity lookup. It deduplicates skills by ID, keeps source occupation IDs, and reports partial failures in `workflow_metadata`. To filter by skill type, pass `skill_types` as a list such as `["ST1", "ST2"]`. This adds a Skills lookup. Skills scoring below `min_skill_score`, 0.5 by default, are left out. Pin its taxonomy separately with `skills_version`. When `skill_type_filter` is `unavailable`, the workflow keeps unfiltered skills and reports a partial result.
 
 [`analyze_job_posting_skills`](reference/tools.md#analyze_job_posting_skills) normalizes a title and extracts explicit mentions from the title and description. Each combined skill keeps its ID and text source.
 
 [`classify_title_and_extract_skills`](reference/tools.md#classify_title_and_extract_skills) uses the Classification API alone for both normalization and extraction, for accounts licensed for classifiers rather than Titles and Skills. It preserves warnings and uses an active classifier release.
 
-See the [complete input schemas](reference/tools.md) for all 55 tools.
+See the [complete input schemas](reference/tools.md) for all 56 tools.
 
 ## Core LMI
 
@@ -91,4 +91,4 @@ Use [`list_core_lmi_datasets`](reference/tools.md#list_core_lmi_datasets) → [`
 
 ## Analysis skills
 
-For multi-step questions, the server serves [analysis skills](skills.md) that show an assistant which tools to call, in what order, and how to report partial results and quota errors.
+For multi-step questions, the server serves [analysis skills](skills.md) that show an assistant which tools to call, in what order, and how to report partial results and quota errors. [`get_analysis_skill`](reference/tools.md#get_analysis_skill) returns the same instructions to clients that support only tools.

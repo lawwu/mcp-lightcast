@@ -22,7 +22,7 @@ from ..auth.credentials import (
     LightcastCredentials,
     get_credentials,
 )
-from ..auth.oauth import LightcastAuth
+from ..auth.oauth import UNSENT_REQUEST_ERRORS, LightcastAuth
 from ..settings import LightcastConfig, get_settings
 
 
@@ -132,6 +132,7 @@ class RequestRuntime:
             client_factory=self._new_client,
             monotonic=self._clock.monotonic,
             credential_resolver=self.credentials,
+            sleep=self._clock.sleep,
         )
 
     @property
@@ -319,6 +320,13 @@ class BaseLightcastClient:
                     content=data if isinstance(data, str) else None,
                 )
             except httpx.RequestError as exc:
+                if (
+                    isinstance(exc, UNSENT_REQUEST_ERRORS)
+                    and retries < self.config.max_retries
+                ):
+                    await self._runtime._clock.sleep(0.5 * 2.0**retries)
+                    retries += 1
+                    continue
                 raise APIError(
                     f"Lightcast request failed ({type(exc).__name__})."
                 ) from None

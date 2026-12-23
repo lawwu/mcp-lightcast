@@ -178,6 +178,7 @@ class TitleNormalizationWorkflow:
         classification_version: str = "latest",
         lot_version: str = "7",
         skills_version: str = "latest",
+        min_skill_score: float = 0.5,
     ) -> NormalizedTitleWithSkills:
         types = skill_types(skill_type) if skill_type is not None else set()
         metadata: WorkflowMetadata = {
@@ -232,6 +233,7 @@ class TitleNormalizationWorkflow:
                         "lotspecocc-skill",
                         concept.id,
                         max_skills_per_occupation,
+                        min_score=min_skill_score,
                         lot_version=lot_version,
                     )
                     metadata["warnings"].extend(response_warnings(matches))
@@ -307,6 +309,7 @@ async def normalize_title_and_get_skills(
     classification_version: str = "latest",
     lot_version: str = "7",
     skills_version: str = "latest",
+    min_skill_score: float = 0.5,
 ) -> dict[str, Any]:
     """Infer occupation skills, preserving successful steps on downstream failure."""
     async with TitleNormalizationWorkflow() as workflow:
@@ -321,6 +324,7 @@ async def normalize_title_and_get_skills(
                 classification_version=classification_version,
                 lot_version=lot_version,
                 skills_version=skills_version,
+                min_skill_score=min_skill_score,
             )
         ).model_dump()
 
