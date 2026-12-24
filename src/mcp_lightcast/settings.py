@@ -54,6 +54,7 @@ class ServerConfig(BaseSettings):
     server_name: str = Field(default="lightcast-mcp-server", alias="MCP_SERVER_NAME")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     mask_error_details: bool = Field(default=True, alias="MASK_ERROR_DETAILS")
+    skill_tool: bool = Field(default=True, alias="MCP_SKILL_TOOL")
 
 
 _env_file = ContextVar("lightcast_env_file", default=Path(".env"))

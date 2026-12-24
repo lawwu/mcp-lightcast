@@ -17,6 +17,10 @@ from .credentials import (
     get_credentials,
 )
 
+# The connection was never established, so the request cannot have been processed
+# or metered. Read timeouts and mid-response drops are ambiguous: not retried.
+UNSENT_REQUEST_ERRORS = (httpx.ConnectError, httpx.ConnectTimeout)
+
 
 class AuthenticationError(CredentialError):
     """Credentials, scope, or authentication service could not be validated."""
@@ -38,12 +42,14 @@ class LightcastAuth:
         monotonic: Callable[[], float] = time.monotonic,
         credential_resolver: Callable[[], Awaitable[LightcastCredentials]]
         | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._config = config
         self._client_factory = client_factory or (
             lambda: httpx.AsyncClient(timeout=self.config.timeout)
         )
         self._monotonic = monotonic
+        self._sleep = sleep
         self._credential_resolver = credential_resolver
         self._tokens: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
         self._locks: WeakKeyDictionary = WeakKeyDictionary()
@@ -89,15 +95,24 @@ class LightcastAuth:
         config = self.config
         try:
             async with self._client_factory() as client:
-                response = await client.post(
-                    config.oauth_url,
-                    data={
-                        "grant_type": "client_credentials",
-                        "client_id": credentials.client_id,
-                        "client_secret": credentials.client_secret,
-                        "scope": scope,
-                    },
-                )
+                retries = 0
+                while True:
+                    try:
+                        response = await client.post(
+                            config.oauth_url,
+                            data={
+                                "grant_type": "client_credentials",
+                                "client_id": credentials.client_id,
+                                "client_secret": credentials.client_secret,
+                                "scope": scope,
+                            },
+                        )
+                        break
+                    except UNSENT_REQUEST_ERRORS:
+                        if retries >= config.max_retries:
+                            raise
+                        await self._sleep(0.5 * 2.0**retries)
+                        retries += 1
                 response.raise_for_status()
                 data = TokenResponse.model_validate(response.json())
         except httpx.HTTPStatusError as exc:

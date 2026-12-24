@@ -7,8 +7,10 @@ from mcp_lightcast.apis.base import (
     APIError,
     BaseLightcastClient,
     RateLimitError,
+    RequestRuntime,
     segment,
 )
+from mcp_lightcast.auth.oauth import AuthenticationError
 
 
 @pytest.mark.parametrize(
@@ -102,6 +104,61 @@ async def test_transport_exception_is_sanitized(api_mock):
         with pytest.raises(APIError, match="ReadTimeout") as exc:
             await c.get("meta")
     assert "secret request text" not in str(exc.value)
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ConnectTimeout])
+async def test_unopened_connections_are_retried_within_bounds(api_mock, clock, error):
+    api_mock.add_exception(error("refused"))
+    api_mock.add_response(json={"data": []})
+    async with BaseLightcastClient("skills") as c:
+        assert await c.get("meta") == {"data": []}
+    assert 0.5 in clock.delays
+    for _ in range(3):
+        api_mock.add_exception(error("refused"))
+    async with BaseLightcastClient("skills") as c:
+        with pytest.raises(APIError, match=error.__name__):
+            await c.get("meta")
+    assert len(api_mock.get_requests()) == 5
+
+
+@pytest.mark.parametrize(
+    "error", [httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError]
+)
+async def test_requests_lightcast_may_have_metered_are_not_retried(api_mock, error):
+    api_mock.add_exception(error("dropped"))
+    async with BaseLightcastClient("companies") as c:
+        with pytest.raises(APIError):
+            await c.post("versions/latest/normalize", data={"term": "Amazon"})
+    assert len(api_mock.get_requests()) == 1
+
+
+@pytest.mark.parametrize("failures,succeeds", [(2, True), (3, False)])
+async def test_token_requests_retry_unopened_connections(clock, failures, succeeds):
+    attempts = []
+
+    def respond(request):
+        if request.url.path == "/connect/token":
+            attempts.append(request)
+            if len(attempts) <= failures:
+                raise httpx.ConnectError("refused")
+            return httpx.Response(
+                200,
+                json={"access_token": "t", "token_type": "Bearer", "expires_in": 60},
+            )
+        return httpx.Response(200, json={"data": []})
+
+    runtime = RequestRuntime(
+        transport_factory=lambda: httpx.MockTransport(respond), clock=clock
+    )
+    with runtime.context():
+        async with BaseLightcastClient("skills") as c:
+            if succeeds:
+                assert await c.get("meta") == {"data": []}
+            else:
+                with pytest.raises(AuthenticationError):
+                    await c.get("meta")
+    assert len(attempts) == 3
+    assert clock.delays[:2] == [0.5, 1.0]
 
 
 @pytest.mark.parametrize("value", ["", ".", ".."])

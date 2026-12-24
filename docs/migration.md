@@ -1,5 +1,11 @@
 # Migration guide
 
+## After 0.7 (not yet released)
+
+- **Analysis skills.** A new tool, `get_analysis_skill`, returns an [analysis skill](skills.md) to clients that support only tools. Set `MCP_SKILL_TOOL=false` to remove it.
+- **Similarity cutoff.** `find_similar_skills` takes `min_score` and `normalize_title_and_get_skills` takes `min_skill_score`. Both default to 0.5, the cutoff already in use, so results are unchanged.
+- **Connection failures.** Connections that can't be opened are retried, up to `LIGHTCAST_MAX_RETRIES`.
+
 ## Upgrading from 0.6 to 0.7
 
 This release changes tool names and one input after an MCP quality audit. Refresh the tool catalog if your MCP client caches schemas. The catalog has 55 tools instead of 37: one metadata tool replaces seven, and the rest cover new API families. Python 3.14 or newer is still required.

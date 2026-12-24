@@ -4,7 +4,7 @@
 
 [Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.7.0/) · [v0.7.0 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.7.0)
 
-55 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Defining, Distinguishing & Necessary Skills, Occupation Automation Index, Occupational Earnings, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US, Canada, and Global Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
+56 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Defining, Distinguishing & Necessary Skills, Occupation Automation Index, Occupational Earnings, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US, Canada, and Global Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
 ## Install v0.7.0
 
@@ -81,7 +81,7 @@ docker run --rm -i --platform linux/amd64 --env-file .env \
   ghcr.io/lawwu/mcp-lightcast:0.7.0
 ```
 
-The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving tags `0.6` and `latest` are also available. See [deployment](https://lawwu.github.io/mcp-lightcast/deployment/) for HTTP hosting.
+The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving tags `0.7` and `latest` are also available. See [deployment](https://lawwu.github.io/mcp-lightcast/deployment/) for HTTP hosting.
 
 ## What you can do
 
@@ -108,7 +108,7 @@ The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving ta
 
 Each API family needs its own Lightcast license and OAuth scope. [API coverage](https://lawwu.github.io/mcp-lightcast/api-coverage/) lists which families the server implements, the scope each one uses, and the families it skips. Use `get_api_metadata` to discover each API family's fields and supported versions. Workflows preserve IDs, provenance, warnings, and partial failures. They never invent benchmark or career results.
 
-The server also serves eleven [analysis skills](https://lawwu.github.io/mcp-lightcast/skills/) through the MCP skills extension. Each one guides an assistant through a common task: role and employer profiles, demand briefs, talent supply and demand, pay, occupation outlook, career transitions, training program alignment, skills from text, Core LMI analysis, and access and quota checks.
+The server also serves eleven [analysis skills](https://lawwu.github.io/mcp-lightcast/skills/) through the MCP skills extension. Each one guides an assistant through a common task: role and employer profiles, demand briefs, talent supply and demand, pay, occupation outlook, career transitions, training program alignment, skills from text, Core LMI analysis, and access and quota checks. Clients that support only tools can load the same skills with `get_analysis_skill`.
 
 ## Core LMI support
 
@@ -159,7 +159,7 @@ Both diagnostic commands consume real API quotas. Their reports contain only too
 
 ## Dependency updates
 
-Dependabot patch and minor updates are eligible for automatic squash merge after required checks pass. Major updates remain for manual review. See [dependency maintenance](docs/deployment.md#dependency-maintenance) for the policy and required repository settings.
+Dependabot patch updates and linked security fixes merge automatically after the other checks pass. Other updates remain for manual review. See [dependency maintenance](docs/deployment.md#dependency-maintenance).
 
 ## Documentation deployment
 

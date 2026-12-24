@@ -51,7 +51,7 @@ def generate_reference() -> None:
         "",
         f"**{len(tools)} tools, generated from the running server’s schemas.** This page rebuilds with every documentation deployment.",
         "",
-        "All tools query external Lightcast services. They are read-only, but may consume your subscription quota. Premium API permissions are independent of basic taxonomy access.",
+        "Every tool except `get_analysis_skill` queries external Lightcast services. All are read-only, but may consume your subscription quota. Premium API permissions are independent of basic taxonomy access.",
         "",
     ]
     groups = {}

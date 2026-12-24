@@ -20,7 +20,7 @@ async def test_catalog_and_resources():
         tools = await client.list_tools()
         resources = await client.list_resources()
         info = await client.read_resource("lightcast://server/info")
-    assert len(tools) == 55
+    assert len(tools) == 56
     uris = {str(resource.uri) for resource in resources}
     assert {"lightcast://server/info", "lightcast://server/health"} <= uris
     # The rest are the bundled skills (SKILL.md plus a manifest each); see test_skills.
@@ -49,12 +49,21 @@ async def test_title_tools_without_plural_name(api_mock, tool, args):
 
 
 async def test_find_similar_skills_uses_real_method(api_mock):
-    api_mock.add_response(json={"data": [{"id": "KS2", "name": "SQL", "score": 0.8}]})
+    api_mock.add_response(
+        json={"data": [{"id": "KS2", "name": "SQL", "score": 0.8}]},
+        is_reusable=True,
+    )
     async with Client(mcp) as client:
         value = plain(
             await client.call_tool("find_similar_skills", {"skill_id": "KS1"})
         )
+        await client.call_tool(
+            "find_similar_skills", {"skill_id": "KS1", "min_score": 0.2}
+        )
     assert value["data"][0]["score"] == 0.8
+    assert [
+        json.loads(r.content)["filter"]["minScore"] for r in api_mock.get_requests()
+    ] == [0.5, 0.2]
 
 
 @pytest.mark.parametrize(

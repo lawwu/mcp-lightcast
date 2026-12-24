@@ -60,6 +60,12 @@ def register_workflow_tools(mcp: FastMCP) -> None:
                 description="Skills taxonomy version used only to filter by skill_types, or 'latest'."
             ),
         ] = "latest",
+        min_skill_score: Annotated[
+            Confidence,
+            Field(
+                description="Minimum Similarity score, 0 to 1, for an occupation's skills. Weaker matches are left out; lower it to see them."
+            ),
+        ] = 0.5,
     ) -> dict[str, Any]:
         """Infer the skills a job title needs: normalize it, classify it to LOT specialized occupations, then gather those occupations' skills. Check workflow_metadata.status before using the skills."""
         return await workflows.normalize_title_and_get_skills(
@@ -72,6 +78,7 @@ def register_workflow_tools(mcp: FastMCP) -> None:
             classification_version=classification_version,
             lot_version=lot_version,
             skills_version=skills_version,
+            min_skill_score=min_skill_score,
         )
 
     @mcp.tool(

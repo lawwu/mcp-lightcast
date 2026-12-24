@@ -12,6 +12,7 @@ from collections import defaultdict
 import httpx
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 from fastmcp.skills.client import SkillsClientExtension
 from fastmcp.skills.skill import Skill
 
@@ -146,6 +147,27 @@ async def test_skills_are_served_without_credentials_or_upstream_access(monkeypa
         assert {
             skill.frontmatter.name for skill in await client.list_skills()
         } == EXPECTED_SKILLS
+
+
+async def test_tool_only_clients_can_load_every_skill(skill_texts, tools):
+    schema = tools["get_analysis_skill"].input_schema["properties"]["name"]
+    assert set(schema["enum"]) == EXPECTED_SKILLS
+    async with Client(mcp) as client:
+        assert "get_analysis_skill" in client.instructions
+        for name, text in skill_texts.items():
+            result = await client.call_tool("get_analysis_skill", {"name": name})
+            assert result.data == text
+        with pytest.raises(ToolError, match="role-profile"):
+            await client.call_tool("get_analysis_skill", {"name": "../server"})
+
+
+async def test_skill_tool_can_be_turned_off(monkeypatch):
+    monkeypatch.setenv("MCP_SKILL_TOOL", "false")
+    async with Client(create_server()) as client:
+        names = {tool.name for tool in await client.list_tools()}
+        assert "get_analysis_skill" not in names
+        assert "get_analysis_skill" not in client.instructions
+        assert "skill://" in client.instructions
 
 
 def test_skill_titles_keep_acronyms():

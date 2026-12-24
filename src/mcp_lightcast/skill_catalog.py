@@ -7,12 +7,17 @@ each skill from its folder name.
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
 from fastmcp.resources.base import Resource
 from fastmcp.server.transforms import GetResourceNext, Transform
 from fastmcp.skills.provider import SkillsDirectoryProvider
 from fastmcp.utilities.versions import VersionSpec
+from pydantic import Field
+
+from .tools.types import READ_ONLY
 
 SKILLS_DIR = Path(__file__).parent / "skills"
 ACRONYMS = {"lmi": "LMI"}
@@ -59,3 +64,29 @@ def add_skills(mcp: FastMCP) -> None:
     """
     mcp.add_provider(SkillsDirectoryProvider(SKILLS_DIR))
     mcp.add_transform(SkillTitles())
+
+
+def register_skill_tool(mcp: FastMCP) -> None:
+    """Offer the same skills to clients that support only tools."""
+    skills = {
+        path.parent.name: path.read_text(encoding="utf-8")
+        for path in sorted(SKILLS_DIR.glob("*/SKILL.md"))
+    }
+
+    @mcp.tool(
+        tags={"guides"},
+        annotations={**READ_ONLY, "openWorldHint": False},
+    )
+    async def get_analysis_skill(
+        name: Annotated[
+            str,
+            Field(
+                description="Skill matching the question.",
+                json_schema_extra={"enum": list(skills)},
+            ),
+        ],
+    ) -> Annotated[str, Field(description="The skill's instructions, in Markdown.")]:
+        """Load step-by-step instructions for a multi-step labor-market question: which tools to call, in what order, and how to report the results. Skip this if you already loaded the skill another way. Uses no Lightcast quota."""
+        if name not in skills:
+            raise ToolError(f"Unknown skill. Choose one of: {', '.join(skills)}.")
+        return skills[name]
