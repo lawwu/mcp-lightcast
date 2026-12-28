@@ -2,19 +2,21 @@
 
 **Lightcast’s labor-market intelligence, connected to your AI tools.**
 
-[Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.7.0/) · [v0.7.0 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.7.0)
+[Documentation](https://lawwu.github.io/mcp-lightcast/) · [Tool reference](https://lawwu.github.io/mcp-lightcast/reference/tools/) · [PyPI](https://pypi.org/project/mcp-lightcast/0.8.0/) · [v0.8.0 release notes](https://github.com/lawwu/mcp-lightcast/releases/tag/v0.8.0)
 
 56 MCP tools for Skills, Projected Skill and Occupation Growth, Salary Boosting Skills, Defining, Distinguishing & Necessary Skills, Occupation Automation Index, Occupational Earnings, Titles, Classification, Similarity, Occupation Benchmark, Career Pathways, US, UK, Canada, and Global Job Postings, Compensation, Companies, US, Canada, and Global Profiles, and Core LMI. Built with Python 3.14+, FastMCP 4, and scope-specific OAuth authentication.
 
-## Install v0.7.0
+## Install v0.8.0
 
-Version **0.7.0** is available on PyPI and requires **Python 3.14 or newer**. With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run the published package without cloning this repository:
+Version **0.8.0** is available on PyPI and requires **Python 3.14 or newer**. With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run the published package without cloning this repository:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.7.0 --version
+uvx --python 3.14 mcp-lightcast@0.8.0 --version
 ```
 
-Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.7.0"`, then use the `mcp-lightcast` command directly.
+Alternatively, install into an existing Python 3.14+ virtual environment with `python -m pip install "mcp-lightcast==0.8.0"`, then use the `mcp-lightcast` command directly.
+
+**Upgrading from 0.7?** No tools were renamed or removed. Over HTTP, `/docs` now opens the documentation instead of the landing page; see the [upgrade guide](https://lawwu.github.io/mcp-lightcast/migration/#upgrading-from-07-to-08).
 
 **Upgrading from 0.6?** Some tools and one input were renamed; see the [upgrade guide](https://lawwu.github.io/mcp-lightcast/migration/#upgrading-from-06-to-07).
 
@@ -36,8 +38,8 @@ LIGHTCAST_CLIENT_SECRET=your-client-secret
 From the directory containing `.env`, check authentication and start the server:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.7.0 --env-file .env --validate-config
-uvx --python 3.14 mcp-lightcast@0.7.0 --env-file .env --transport stdio
+uvx --python 3.14 mcp-lightcast@0.8.0 --env-file .env --validate-config
+uvx --python 3.14 mcp-lightcast@0.8.0 --env-file .env --transport stdio
 ```
 
 The authentication check validates the default scope; it does not establish access to every API or Core LMI dataset.
@@ -52,7 +54,7 @@ For a client that launches local MCP servers, use the following configuration. R
     "lightcast": {
       "command": "uvx",
       "args": [
-        "--python", "3.14", "mcp-lightcast@0.7.0",
+        "--python", "3.14", "mcp-lightcast@0.8.0",
         "--env-file", "/absolute/path/to/lightcast.env",
         "--transport", "stdio", "--quiet"
       ]
@@ -64,7 +66,7 @@ For a client that launches local MCP servers, use the following configuration. R
 For HTTP:
 
 ```bash
-uvx --python 3.14 mcp-lightcast@0.7.0 --env-file .env \
+uvx --python 3.14 mcp-lightcast@0.8.0 --env-file .env \
   --transport streamable-http --host 127.0.0.1 --port 3000
 ```
 
@@ -78,10 +80,10 @@ The published image includes Python and the server:
 
 ```bash
 docker run --rm -i --platform linux/amd64 --env-file .env \
-  ghcr.io/lawwu/mcp-lightcast:0.7.0
+  ghcr.io/lawwu/mcp-lightcast:0.8.0
 ```
 
-The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving tags `0.7` and `latest` are also available. See [deployment](https://lawwu.github.io/mcp-lightcast/deployment/) for HTTP hosting.
+The image targets Linux amd64; Docker can emulate it on Apple Silicon. Moving tags `0.8` and `latest` are also available. See [deployment](https://lawwu.github.io/mcp-lightcast/deployment/) for HTTP hosting.
 
 ## What you can do
 
