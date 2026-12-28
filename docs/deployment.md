@@ -1,6 +1,6 @@
 # Deploy the docs and server
 
-The documentation is a static website. The MCP server runs separately. By default it reads Lightcast credentials from its environment; [credential-provider support](credentials.md), available since v0.4.0, also permits HTTP headers or a deployment-specific secret store.
+The hosted documentation is a static website, and the MCP server runs separately. The server also [serves its own copy](#documentation-on-the-server). By default it reads Lightcast credentials from its environment; [credential-provider support](credentials.md), available since v0.4.0, also permits HTTP headers or a deployment-specific secret store.
 
 ## Automatic GitHub Pages deployment
 
@@ -80,9 +80,21 @@ Host and Origin protection also applies to `/health`. Use a loopback address or 
 
 ## HTTP landing page
 
-Opening the server in a browser at `/` or `/docs` shows a short landing page. It gives the server version and the full MCP endpoint URL, shows how to add the server to Claude Code, Codex, Antigravity, Cursor, VS Code and Pi, each with a copy button, and links to this documentation and to `/health`. The page does not list tools; clients discover them through MCP, and the [tool reference](reference/tools.md) documents them.
+Opening the server in a browser at `/` shows a short landing page. It gives the server version and the full MCP endpoint URL, shows how to add the server to Claude Code, Codex, Antigravity, Cursor, VS Code and Pi, each with a copy button, and links to the documentation on the same server and to `/health`. The page does not list tools; clients discover them through MCP, and the [tool reference](reference/tools.md) documents them.
 
 The page is static. It does not authenticate to Lightcast, consume API quota, or show credentials, account details, or upstream state. `GET` and `HEAD` are supported; writes return 405. Its links are relative, so it also works behind a path prefix such as `/lightcast/`. The response sets a strict Content-Security-Policy. The page's one inline script fills in the endpoint URL and runs the agent tabs, copy buttons and light/dark toggle; without it the page still shows the relative endpoint path. Host and Origin protection apply as they do for `/health`.
+
+## Documentation on the server
+
+The HTTP server also serves this documentation at `/docs/`, matching the installed version. Released packages and Docker images include the built pages, so reading and searching them needs no internet access. Like the landing page, they never contact Lightcast, and they work behind a path prefix.
+
+A source checkout has no built pages until you run the docs build. Until then, `/docs/` redirects to the hosted site. Build them, then restart the server:
+
+```bash
+uv run --group docs python scripts/docs.py build --strict
+```
+
+`make run-http` does both.
 
 ## Behind an nginx reverse proxy
 

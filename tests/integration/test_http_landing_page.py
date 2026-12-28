@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from mcp_lightcast.apis.base import RequestRuntime
-from mcp_lightcast.landing_page import DOCS_URL, render_landing_page
+from mcp_lightcast.landing_page import render_landing_page
 from mcp_lightcast.server import create_server, mcp
 
 
@@ -20,8 +20,7 @@ def client_for(server=mcp) -> httpx.AsyncClient:
     )
 
 
-@pytest.mark.parametrize("path", ["/", "/docs"])
-async def test_landing_page_without_credentials_or_upstream_access(path, monkeypatch):
+async def test_landing_page_without_credentials_or_upstream_access(monkeypatch):
     monkeypatch.delenv("LIGHTCAST_CLIENT_ID", raising=False)
     monkeypatch.delenv("LIGHTCAST_CLIENT_SECRET", raising=False)
 
@@ -32,15 +31,16 @@ async def test_landing_page_without_credentials_or_upstream_access(path, monkeyp
         transport_factory=lambda: httpx.MockTransport(reject_upstream)
     )
     async with client_for(create_server(runtime=runtime)) as client:
-        response = await client.get(path)
+        response = await client.get("/")
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/html; charset=utf-8"
     assert response.headers["x-content-type-options"] == "nosniff"
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     body = response.text
     assert f"v{version('mcp-lightcast')}" in body
-    assert f'href="{DOCS_URL}"' in body
     # Relative links keep working under a reverse-proxy prefix such as /lightcast/.
+    assert 'href="docs/"' in body
+    assert "github.io" not in body
     assert 'href="health"' in body
     assert "data-endpoint>mcp<" in body
 

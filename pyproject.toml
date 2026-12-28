@@ -103,6 +103,10 @@ unsound-return = "warn"
 
 # Static versioning - version is set in [project] section above
 
+[tool.hatch.build]
+# Built documentation, ignored by Git; scripts/docs.py build creates it.
+artifacts = ["/src/mcp_lightcast/_docs"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_lightcast"]
 

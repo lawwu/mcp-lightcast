@@ -128,6 +128,18 @@ async def test_health_through_tls_proxy(proxy_stack, prefix):
 
 
 @pytest.mark.parametrize("prefix", ["", "/lightcast"])
+async def test_bundled_docs_through_tls_proxy(proxy_stack, prefix):
+    url, verify = proxy_stack
+    async with httpx.AsyncClient(
+        verify=verify, trust_env=False, headers=HEADERS, follow_redirects=True
+    ) as client:
+        response = await client.get(f"{url}{prefix}/docs/reference/tools")
+    assert response.status_code == 200
+    assert response.url.path == f"{prefix}/docs/reference/tools/"
+    assert "query_core_lmi" in response.text
+
+
+@pytest.mark.parametrize("prefix", ["", "/lightcast"])
 @pytest.mark.parametrize(
     "mode,protocol", [("auto", "2026-07-28"), ("legacy", "2025-11-25")]
 )

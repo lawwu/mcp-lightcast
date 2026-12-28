@@ -66,7 +66,7 @@ uv run --group docs python scripts/docs.py build --strict
 uv run --group docs python scripts/docs.py serve --dev-addr 127.0.0.1:8000
 ```
 
-Open the local URL printed by Zensical. Tool reference pages are regenerated from the registered server schemas during each build, without authenticating to Lightcast.
+Open the local URL printed by Zensical. Tool reference pages are regenerated from the registered server schemas during each build, without authenticating to Lightcast. `build` also copies the site into the package, where the HTTP server [serves it at `/docs/`](deployment.md#documentation-on-the-server).
 
 ## Distribution checks
 

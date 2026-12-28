@@ -7,10 +7,11 @@ from fastmcp import FastMCP
 from fastmcp.server.auth import AuthProvider
 from mcp.types import Icon
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from .apis.base import RequestRuntime, get_request_runtime
 from .auth.credentials import CredentialMiddleware, CredentialProvider
+from .docs_site import DOCS_URL, DocsSite
 from .icon import ICON_DATA_URI
 from .landing_page import HEADERS as LANDING_PAGE_HEADERS
 from .landing_page import render_landing_page
@@ -57,7 +58,7 @@ def create_server(
         auth=auth,
         middleware=[CredentialMiddleware(credential_provider, runtime)],
         version=version("mcp-lightcast"),
-        website_url="https://lawwu.github.io/mcp-lightcast/",
+        website_url=DOCS_URL,
         icons=[Icon(src=ICON_DATA_URI, mime_type="image/svg+xml", sizes=["any"])],
         instructions=(
             "Query Lightcast using metadata discovery before data requests: get_api_metadata "
@@ -117,10 +118,19 @@ def create_server(
     )
 
     @mcp.custom_route("/", methods=["GET", "HEAD"], include_in_schema=False)
-    @mcp.custom_route("/docs", methods=["GET", "HEAD"], include_in_schema=False)
     async def http_landing_page(request: Request) -> HTMLResponse:
         """Browser landing page; static, so it never authenticates or calls Lightcast."""
         return HTMLResponse(landing_page, headers=LANDING_PAGE_HEADERS)
+
+    docs_site = DocsSite()
+
+    @mcp.custom_route("/docs", methods=["GET", "HEAD"], include_in_schema=False)
+    @mcp.custom_route(
+        "/docs/{path:path}", methods=["GET", "HEAD"], include_in_schema=False
+    )
+    async def http_docs(request: Request) -> Response:
+        """Bundled documentation; static, so it never authenticates or calls Lightcast."""
+        return await docs_site.respond(request)
 
     @mcp.resource("lightcast://server/info", title="Server Info")
     async def server_info() -> dict:
@@ -148,7 +158,7 @@ def create_server(
                 "Occupation Automation Index",
                 "Occupational Earnings",
             ],
-            "documentation": "https://lawwu.github.io/mcp-lightcast/",
+            "documentation": DOCS_URL,
             "authentication": "OAuth2 client credentials",
         }
 
