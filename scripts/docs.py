@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -100,14 +102,37 @@ def generate_reference() -> None:
         dest.write_text(content)
 
 
+def bundle_site() -> None:
+    """Copy the built site into the package, which serves it at /docs/."""
+    from mcp_lightcast.docs_site import DOCS_URL
+
+    root = Path(__file__).resolve().parent.parent
+    bundle = root / "src" / "mcp_lightcast" / "_docs"
+    shutil.rmtree(bundle, ignore_errors=True)
+    # These two only work at the hosted address.
+    shutil.copytree(
+        root / "site", bundle, ignore=shutil.ignore_patterns("404.html", "sitemap.xml")
+    )
+    # Release notes link to hosted pages because GitHub releases reuse them. Keep
+    # readers of the bundled copy on this server.
+    for page in bundle.rglob("index.html"):
+        up = "../" * len(page.parent.relative_to(bundle).parts)
+        html = page.read_text(encoding="utf-8")
+        page.write_text(
+            re.sub(rf'<a href="{re.escape(DOCS_URL)}(?=[^"])', f'<a href="{up}', html),
+            encoding="utf-8",
+        )
+
+
 if __name__ == "__main__":
     generate_reference()
+    args = sys.argv[1:] or ["serve"]
     try:
-        raise SystemExit(
-            subprocess.call(
-                ["zensical", *(sys.argv[1:] or ["serve"])],
-                cwd=Path(__file__).resolve().parent.parent,
-            )
+        code = subprocess.call(
+            ["zensical", *args], cwd=Path(__file__).resolve().parent.parent
         )
     except KeyboardInterrupt:
         raise SystemExit(130) from None
+    if code == 0 and args[0] == "build":
+        bundle_site()
+    raise SystemExit(code)

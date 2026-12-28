@@ -25,7 +25,7 @@ run: ## Run the MCP server with default settings (stdio)
 run-stdio: ## Run the MCP server with stdio transport
 	uv run mcp-lightcast --transport stdio
 
-run-http: ## Run the MCP server with streamable-http transport on port 3000
+run-http: docs-build ## Run the MCP server and its docs over streamable-http on port 3000
 	uv run mcp-lightcast --transport streamable-http --port 3000
 
 validate-config: ## Validate configuration and authentication
@@ -156,6 +156,9 @@ version: ## Show current version
 	uv run python -c "from importlib.metadata import version; print(f'mcp-lightcast v{version(\"mcp-lightcast\")}')"
 
 # Documentation
+docs-build: ## Build the documentation the HTTP server serves at /docs/
+	uv run --group docs python scripts/docs.py build --strict
+
 docs-serve: ## Generate the tool reference and serve documentation locally
 	uv run --group docs python scripts/docs.py serve
 
@@ -191,7 +194,7 @@ ci: clean install-dev check ## Run CI pipeline locally
 dev: install-dev dev-server ## Quick development setup and run
 
 # Packaging (pushing a version tag publishes; see PUBLISHING.md)
-build-dist: ## Build distribution packages
+build-dist: docs-build ## Build distribution packages
 	rm -rf dist/
 	uv build
 

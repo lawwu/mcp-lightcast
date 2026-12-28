@@ -85,6 +85,7 @@ jobs:
 
     - name: Check distribution
       run: |
+        uv run python -m zipfile -l dist/*.whl | grep -q 'mcp_lightcast/_docs/index.html'
         uv run twine check dist/*
 
     - name: Upload artifacts

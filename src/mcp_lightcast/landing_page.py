@@ -5,7 +5,6 @@ import hashlib
 from html import escape
 from urllib.parse import quote
 
-DOCS_URL = "https://lawwu.github.io/mcp-lightcast/"
 REPO_URL = "https://github.com/lawwu/mcp-lightcast"
 
 _MARK = (
@@ -19,7 +18,7 @@ _FAVICON = "data:image/svg+xml," + quote(_MARK)
 
 # The one script: apply the saved theme before first paint, then fill in this page's
 # absolute endpoint URL, the theme toggle and copy buttons. Links stay relative so the
-# page works at /, /docs and behind a proxy prefix such as /lightcast/; without the
+# page works at / and behind a proxy prefix such as /lightcast/; without the
 # script the page still shows the relative path.
 _SCRIPT = """(()=>{const r=document.documentElement,k='mcp-lightcast-theme',c='mcp-lightcast-client';
 const get=n=>{try{return localStorage.getItem(n)}catch{}},set=(n,v)=>{try{localStorage.setItem(n,v)}catch{}};
@@ -263,10 +262,10 @@ def render_landing_page(server_name: str, server_version: str) -> str:
 </head>
 <body>
 <header class="top">
-<a class="brand" href="{DOCS_URL}">{_MARK}MCP Lightcast</a>
+<a class="brand" href="docs/">{_MARK}MCP Lightcast</a>
 <nav aria-label="Site">
-<a href="{DOCS_URL}">Docs</a>
-<a class="opt" href="{DOCS_URL}reference/tools/">Tools</a>
+<a href="docs/">Docs</a>
+<a class="opt" href="docs/reference/tools/">Tools</a>
 <a class="opt" href="{REPO_URL}">GitHub</a>
 </nav>
 <button class="icon" id="theme" type="button" aria-label="Switch light or dark theme" hidden>{_SUN}</button>
@@ -299,9 +298,9 @@ The operator of this server decides how clients authenticate.</p>
 
 <h2>Next steps</h2>
 <div class="cards">
-<a class="card" href="{DOCS_URL}getting-started/"><span class="n">01</span>
+<a class="card" href="docs/getting-started/"><span class="n">01</span>
 <strong>Get connected</strong><span>Set up a client and run your first query.</span></a>
-<a class="card" href="{DOCS_URL}tool-guide/"><span class="n">02</span>
+<a class="card" href="docs/tool-guide/"><span class="n">02</span>
 <strong>Choose a tool</strong><span>Find the right tool for a question, with examples.</span></a>
 <a class="card" href="health"><span class="n">03</span>
 <strong>Health check</strong><span>Shows this process is running. It does not contact Lightcast.</span></a>

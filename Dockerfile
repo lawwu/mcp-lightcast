@@ -1,8 +1,13 @@
 FROM python:3.14-slim AS build
 COPY --from=ghcr.io/astral-sh/uv:0.11.16 /uv /bin/uv
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md LICENSE ./
+COPY pyproject.toml uv.lock README.md LICENSE mkdocs.yml ./
 COPY src ./src
+COPY docs ./docs
+COPY scripts/docs.py ./scripts/docs.py
+# Build the documentation served at /docs/ before installing the package with it.
+RUN UV_PROJECT_ENVIRONMENT=/tmp/docs-env uv run --frozen --no-dev --group docs \
+    python scripts/docs.py build --strict
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.14-slim AS production

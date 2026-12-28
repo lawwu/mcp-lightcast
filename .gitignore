@@ -478,6 +478,8 @@ playground.py
 scratch.py
 # Generated tool reference; rebuilt from the registered MCP schemas.
 docs/reference/tools.md
+# Built documentation served at /docs/; written by scripts/docs.py build.
+src/mcp_lightcast/_docs/
 !.dockerignore
 
 # Documentation builder cache
