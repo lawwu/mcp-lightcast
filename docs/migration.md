@@ -1,11 +1,14 @@
 # Migration guide
 
-## After 0.7 (not yet released)
+## Upgrading from 0.7 to 0.8
+
+No tools were renamed or removed. Refresh the tool catalog if your MCP client caches schemas: there are now 56 tools instead of 55, and two gained an optional input. Python 3.14 or newer is still required.
 
 - **Analysis skills.** A new tool, `get_analysis_skill`, returns an [analysis skill](skills.md) to clients that support only tools. Set `MCP_SKILL_TOOL=false` to remove it.
 - **Similarity cutoff.** `find_similar_skills` takes `min_score` and `normalize_title_and_get_skills` takes `min_skill_score`. Both default to 0.5, the cutoff already in use, so results are unchanged.
 - **Documentation on your server.** Over HTTP, `/docs/` now serves this documentation, and the [landing page](deployment.md#http-landing-page) links to it. `/docs` used to show the landing page, which is now only at `/`.
 - **Connection failures.** Connections that can't be opened are retried, up to `LIGHTCAST_MAX_RETRIES`.
+- **Docker.** Change a pinned `0.7` image tag to `0.8.0` for this release or `0.8` to follow the new minor series.
 
 ## Upgrading from 0.6 to 0.7
 
