@@ -27,3 +27,38 @@ updates:
       python:
         patterns: ['*']
         update-types: [minor]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Images stay on Python 3.14 on purpose; see docs/testing.md.
+      - dependency-name: python
+    groups:
+      docker-patch:
+        patterns: ['*']
+        update-types: [patch]
+      docker:
+        patterns: ['*']
+        update-types: [minor]
+
+  # The root docker-compose.yml only builds local images.
+  - package-ecosystem: docker-compose
+    directory: /tests/proxy
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Built by CI, not published on Docker Hub.
+      - dependency-name: mcp-lightcast
+    groups:
+      docker-compose-patch:
+        patterns: ['*']
+        update-types: [patch]
+      docker-compose:
+        patterns: ['*']
+        update-types: [minor]

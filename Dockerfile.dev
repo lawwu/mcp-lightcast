@@ -1,5 +1,8 @@
+# A named stage, because Dependabot reads FROM lines but not COPY --from.
+FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
+
 FROM python:3.14-slim AS development
-COPY --from=ghcr.io/astral-sh/uv:0.11.16 /uv /bin/uv
+COPY --from=uv /uv /bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
