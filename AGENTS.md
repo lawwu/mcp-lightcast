@@ -4,6 +4,7 @@ Python 3.14+, FastMCP 4; package imports use `mcp_lightcast`, not `src.mcp_light
 
 ```bash
 uv sync --all-groups --locked
+uv run prek install  # commit hooks; CI runs them on every file
 uv run ruff check
 uv run ruff format --check
 uv run ty check

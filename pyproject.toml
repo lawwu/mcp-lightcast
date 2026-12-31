@@ -54,19 +54,19 @@ docs = [
 ]
 dev = [
     "pytest>=7.0.0",
-    "pytest-asyncio>=0.21.0", 
+    "pytest-asyncio>=0.21.0",
     "pytest-httpx>=0.21.0",
     "pytest-cov",
-    "ruff", 
+    "ruff",
     "ty>=1.0.0",
-    "pre-commit",
     "twine",
     "build",
+    "prek>=0.6.1",
 ]
 test = [
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
-    "pytest-httpx>=0.21.0", 
+    "pytest-httpx>=0.21.0",
     "pytest-cov",
 ]
 
@@ -128,7 +128,7 @@ include = [
 source = ["src"]
 branch = true
 
-[tool.coverage.report] 
+[tool.coverage.report]
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",
