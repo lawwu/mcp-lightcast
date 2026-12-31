@@ -3,7 +3,7 @@
 Package publication is separate from GitHub Pages. Documentation deploys on `main`; a package release requires a deliberate version tag.
 
 1. Update the version in `pyproject.toml`, migration notes, and any version assertions in tests.
-2. Run `uv lock`, `uv sync --all-groups --locked`, `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run ty check src`, and `uv run --group docs python scripts/docs.py build --strict`.
+2. Run `uv lock`, `uv sync --all-groups --locked`, `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run ty check`, and `uv run --group docs python scripts/docs.py build --strict`.
 3. Run `uv build` after the docs build, which writes the documentation bundled in the wheel, and `uv run twine check dist/*`. Test the wheel from outside the checkout.
 4. Commit the release changes. A pushed `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which builds, tests, and publishes with PyPI trusted publishing.
 

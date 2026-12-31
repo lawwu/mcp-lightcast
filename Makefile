@@ -90,7 +90,7 @@ format: ## Format code with ruff
 	uv run ruff format
 
 type-check: ## Run type checking with ty
-	uv run ty check src --error-on-warning
+	uv run ty check --error-on-warning
 
 quality: lint type-check ## Run all code quality checks
 

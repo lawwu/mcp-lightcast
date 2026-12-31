@@ -145,7 +145,7 @@ uv sync --python 3.14 --all-groups --locked
 cp .env.example .env             # Add credentials only for live API use
 uv run pytest                    # Offline by default; no API credentials needed
 uv run ruff check
-uv run ty check src
+uv run ty check
 uv run --group docs python scripts/docs.py serve # Local docs with live reload
 ```
 

@@ -78,7 +78,7 @@ jobs:
         uv run --locked ruff format --check
 
     - name: Run type checking
-      run: uv run --locked ty check src --error-on-warning
+      run: uv run --locked ty check --error-on-warning
 
     - name: Build package
       run: uv build

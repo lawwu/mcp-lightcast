@@ -6,7 +6,7 @@ Python 3.14+, FastMCP 4; package imports use `mcp_lightcast`, not `src.mcp_light
 uv sync --all-groups --locked
 uv run ruff check
 uv run ruff format --check
-uv run ty check src
+uv run ty check
 FASTMCP_MCP_CAMELCASE_COMPAT=false uv run pytest
 uv run --group docs python scripts/docs.py build --strict
 ```

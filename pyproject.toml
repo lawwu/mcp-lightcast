@@ -97,6 +97,10 @@ ignore = ["E501", "ANN401"]
 [tool.ty.environment]
 python-version = "3.14"
 
+[tool.ty.src]
+# Tests pass deliberately wrong types and loosely typed fakes.
+exclude = ["tests"]
+
 [tool.ty.rules]
 # Counterpart of mypy's warn_return_any: flag Any leaking out of a typed return.
 unsound-return = "warn"
