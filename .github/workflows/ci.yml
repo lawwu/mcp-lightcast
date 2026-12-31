@@ -12,6 +12,7 @@ jobs:
   test:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python: ['3.14', '3.15']
@@ -37,6 +38,7 @@ jobs:
       - run: uv run --locked twine check dist/*
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
