@@ -84,6 +84,7 @@ Direct Python operations can use the same owner:
 ```python
 from mcp_lightcast.workflows import analyze_job_posting_skills
 
+
 async def analyze():
     with runtime.context():
         return await analyze_job_posting_skills(

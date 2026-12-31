@@ -81,13 +81,13 @@ test-env-check: ## Check if API credentials are configured
 
 # Code Quality
 lint: ## Run linting with ruff
-	uv run ruff check src/ tests/
+	uv run ruff check
 
 lint-fix: ## Run linting with auto-fix
-	uv run ruff check --fix src/ tests/
+	uv run ruff check --fix
 
 format: ## Format code with ruff
-	uv run ruff format src/ tests/
+	uv run ruff format
 
 type-check: ## Run type checking with ty
 	uv run ty check src --error-on-warning

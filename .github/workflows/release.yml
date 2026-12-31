@@ -74,8 +74,8 @@ jobs:
 
     - name: Run linting
       run: |
-        uv run --locked ruff check src/ tests/
-        uv run --locked ruff format --check src/ tests/
+        uv run --locked ruff check
+        uv run --locked ruff format --check
 
     - name: Run type checking
       run: uv run --locked ty check src --error-on-warning

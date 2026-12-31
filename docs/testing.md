@@ -7,8 +7,8 @@ CI tests Python **3.14 and 3.15**. Package metadata requires Python 3.14 or late
 ```bash
 uv sync --all-groups --locked
 FASTMCP_MCP_CAMELCASE_COMPAT=false uv run pytest
-uv run ruff check src tests
-uv run ruff format --check src tests
+uv run ruff check
+uv run ruff format --check
 uv run ty check src
 ```
 

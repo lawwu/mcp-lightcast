@@ -29,8 +29,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv sync --locked
-      - run: uv run --locked ruff check src tests
-      - run: uv run --locked ruff format --check src tests
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
       - run: uv run --locked ty check src --error-on-warning
       - run: uv run --locked pytest --cov=src --cov-report=term-missing
       - run: uv build
