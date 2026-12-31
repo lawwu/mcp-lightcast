@@ -141,11 +141,12 @@ To work on the source:
 ```bash
 git clone https://github.com/lawwu/mcp-lightcast.git
 cd mcp-lightcast
-uv sync --python 3.14 --all-groups --frozen
+uv sync --python 3.14 --all-groups --locked
+uv run prek install              # Fast checks on each commit
 cp .env.example .env             # Add credentials only for live API use
 uv run pytest                    # Offline by default; no API credentials needed
-uv run ruff check src tests
-uv run ty check src
+uv run ruff check
+uv run ty check
 uv run --group docs python scripts/docs.py serve # Local docs with live reload
 ```
 

@@ -81,16 +81,16 @@ test-env-check: ## Check if API credentials are configured
 
 # Code Quality
 lint: ## Run linting with ruff
-	uv run ruff check src/ tests/
+	uv run ruff check
 
 lint-fix: ## Run linting with auto-fix
-	uv run ruff check --fix src/ tests/
+	uv run ruff check --fix
 
 format: ## Format code with ruff
-	uv run ruff format src/ tests/
+	uv run ruff format
 
 type-check: ## Run type checking with ty
-	uv run ty check src --error-on-warning
+	uv run ty check --error-on-warning
 
 quality: lint type-check ## Run all code quality checks
 
@@ -135,8 +135,7 @@ clean: ## Clean up build artifacts and cache
 	rm -rf .ruff_cache/
 	rm -rf .mypy_cache/
 	rm -rf htmlcov/
-	find . -type d -name __pycache__ -delete
-	find . -type f -name "*.pyc" -delete
+	find . -name .venv -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +
 
 clean-docker: ## Clean up Docker images and containers
 	docker-compose down

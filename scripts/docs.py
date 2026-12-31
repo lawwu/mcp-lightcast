@@ -24,8 +24,8 @@ def describe_input(prop: dict) -> str:
     if "enum" in prop:
         return ", ".join(f"`{json.dumps(value)}`" for value in prop["enum"])
     if "$ref" in prop:
-        return prop["$ref"].split("/")[-1]
-    kind = prop.get("type", "object")
+        return str(prop["$ref"]).split("/")[-1]
+    kind = str(prop.get("type", "object"))
     if kind == "string" and prop.get("pattern") == r"\S":
         return "nonblank string"
     if kind == "array":

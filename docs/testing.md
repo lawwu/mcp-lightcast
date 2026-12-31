@@ -5,11 +5,11 @@
 CI tests Python **3.14 and 3.15**. Package metadata requires Python 3.14 or later; docs, release builds, and Docker images use 3.14. The CI matrix explicitly sets `UV_PYTHON` so each job uses its named interpreter.
 
 ```bash
-uv sync --all-groups --frozen
+uv sync --all-groups --locked
 FASTMCP_MCP_CAMELCASE_COMPAT=false uv run pytest
-uv run ruff check src tests
-uv run ruff format --check src tests
-uv run ty check src
+uv run ruff check
+uv run ruff format --check
+uv run ty check
 ```
 
 Tests use synthetic HTTP responses shaped around the current Lightcast contracts. They cover scope isolation, concurrent token refresh, version discovery, retry bounds, MCP input validation, real tool serialization, partial workflow results, Core LMI pagination, structured output schemas, current/legacy protocol connections, and HTTP Origin/Host protection. HTTP health tests check GET/HEAD, cache prevention, rejected writes, and liveness without OAuth or credentials. Unmocked network calls fail during offline tests. Local `.env` credentials are replaced with test values.
@@ -28,7 +28,7 @@ The CI Docker job builds the production image and tests it through a real nginx 
 
 ```bash
 docker build -t mcp-lightcast:test .
-FASTMCP_MCP_CAMELCASE_COMPAT=false uv run --frozen pytest \
+FASTMCP_MCP_CAMELCASE_COMPAT=false uv run --locked pytest \
   --proxy tests/integration/test_reverse_proxy.py -v
 ```
 

@@ -34,10 +34,12 @@ import asyncio
 from fastmcp import Client
 from mcp_lightcast.server import mcp
 
+
 async def main():
     async with Client(mcp) as client:
         skill = await client.read_resource("skill://role-profile/SKILL.md")
         print(skill[0].text)
+
 
 asyncio.run(main())
 ```

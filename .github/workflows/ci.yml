@@ -12,6 +12,7 @@ jobs:
   test:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python: ['3.14', '3.15']
@@ -28,15 +29,33 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: uv sync --frozen
-      - run: uv run --frozen ruff check src tests
-      - run: uv run --frozen ruff format --check src tests
-      - run: uv run --frozen ty check src --error-on-warning
-      - run: uv run --frozen pytest --cov=src --cov-report=term-missing
+      - run: uv sync --locked
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
+      - run: uv run --locked ty check --error-on-warning
+      - run: uv run --locked pytest --cov=src --cov-report=term-missing
       - run: uv build
-      - run: uv run --frozen twine check dist/*
+      - run: uv run --locked twine check dist/*
+  hooks:
+    name: Commit hooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+          version: '0.13.7'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.14'
+      - run: uv sync --locked --python 3.14
+      - run: uv run --locked prek run --all-files --show-diff-on-failure
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -50,6 +69,6 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.14'
-      - run: uv sync --frozen --python 3.14
+      - run: uv sync --locked --python 3.14
       - name: Test HTTPS reverse proxy
-        run: uv run --frozen pytest --proxy tests/integration/test_reverse_proxy.py -v
+        run: uv run --locked pytest --proxy tests/integration/test_reverse_proxy.py -v

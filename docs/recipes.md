@@ -99,6 +99,7 @@ import asyncio
 from fastmcp import Client
 from mcp_lightcast.server import mcp
 
+
 async def main():
     async with Client(mcp) as client:
         result = await client.call_tool(
@@ -106,6 +107,7 @@ async def main():
         )
         # List-returning tools are wrapped in {"result": [...]} by MCP.
         print(result.structured_content)
+
 
 asyncio.run(main())
 ```

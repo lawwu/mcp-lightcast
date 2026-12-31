@@ -14,12 +14,14 @@ jobs:
   lockfile:
     name: Actions lock
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: lawwu/actions/verify-actions-lock@verify-actions-lock/v1.0.0
 
   zizmor:
     name: zizmor
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: lawwu/actions/zizmor@zizmor/v1.0.0
         with:

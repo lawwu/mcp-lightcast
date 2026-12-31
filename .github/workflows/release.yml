@@ -25,6 +25,7 @@ jobs:
   build:
     name: Build distribution
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
     - uses: actions/checkout@v7.0.1
@@ -44,13 +45,13 @@ jobs:
         enable-cache: false
 
     - name: Install dependencies
-      run: uv sync --all-groups --frozen
+      run: uv sync --all-groups --locked
 
     - name: Verify release version
       env:
         RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        uv run python - <<'PY'
+        uv run --locked python - <<'PY'
         import os
         from pathlib import Path
         import tomllib
@@ -63,10 +64,10 @@ jobs:
         PY
 
     - name: Build documentation
-      run: uv run --group docs python scripts/docs.py build --strict
+      run: uv run --locked --group docs python scripts/docs.py build --strict
 
     - name: Run tests
-      run: uv run pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
+      run: uv run --locked pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
       env:
         # Mock environment variables for testing
         LIGHTCAST_CLIENT_ID: "test_client_id"
@@ -74,19 +75,19 @@ jobs:
 
     - name: Run linting
       run: |
-        uv run ruff check src/ tests/
-        uv run ruff format --check src/ tests/
+        uv run --locked ruff check
+        uv run --locked ruff format --check
 
     - name: Run type checking
-      run: uv run ty check src --error-on-warning
+      run: uv run --locked ty check --error-on-warning
 
     - name: Build package
       run: uv build
 
     - name: Check distribution
       run: |
-        uv run python -m zipfile -l dist/*.whl | grep -q 'mcp_lightcast/_docs/index.html'
-        uv run twine check dist/*
+        uv run --locked python -m zipfile -l dist/*.whl | grep -q 'mcp_lightcast/_docs/index.html'
+        uv run --locked twine check dist/*
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v7.0.2
@@ -98,6 +99,7 @@ jobs:
     name: Publish to PyPI
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     environment:
       name: pypi
@@ -122,6 +124,7 @@ jobs:
     name: Publish to TestPyPI
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'workflow_dispatch'
     environment:
       name: testpypi
@@ -146,6 +149,7 @@ jobs:
     name: Publish Docker Images
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: read
@@ -205,6 +209,7 @@ jobs:
     name: Create GitHub Release
     needs: [build, publish-pypi, publish-docker]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write
