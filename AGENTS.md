@@ -3,7 +3,7 @@
 Python 3.14+, FastMCP 4; package imports use `mcp_lightcast`, not `src.mcp_lightcast`. Run commands with uv. CI tests Python 3.14 and 3.15.
 
 ```bash
-uv sync --all-groups --frozen
+uv sync --all-groups --locked
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run ty check src

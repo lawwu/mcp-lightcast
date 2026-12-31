@@ -112,7 +112,7 @@ For development, clone the repository and install the locked dependencies:
 git clone https://github.com/lawwu/mcp-lightcast.git
 cd mcp-lightcast
 uv sync --python 3.14 \
-  --all-groups --frozen
+  --all-groups --locked
 cp .env.example .env
 # Set credentials in .env
 uv run mcp-lightcast --transport stdio

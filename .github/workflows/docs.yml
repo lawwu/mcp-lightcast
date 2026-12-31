@@ -32,8 +32,8 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.14'
-      - run: uv sync --frozen --no-dev --group docs
-      - run: uv run --frozen --no-dev --group docs python scripts/docs.py build --strict
+      - run: uv sync --locked --no-dev --group docs
+      - run: uv run --locked --no-dev --group docs python scripts/docs.py build --strict
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: site

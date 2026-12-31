@@ -141,7 +141,7 @@ To work on the source:
 ```bash
 git clone https://github.com/lawwu/mcp-lightcast.git
 cd mcp-lightcast
-uv sync --python 3.14 --all-groups --frozen
+uv sync --python 3.14 --all-groups --locked
 cp .env.example .env             # Add credentials only for live API use
 uv run pytest                    # Offline by default; no API credentials needed
 uv run ruff check src tests
