@@ -135,8 +135,7 @@ clean: ## Clean up build artifacts and cache
 	rm -rf .ruff_cache/
 	rm -rf .mypy_cache/
 	rm -rf htmlcov/
-	find . -type d -name __pycache__ -delete
-	find . -type f -name "*.pyc" -delete
+	find . -name .venv -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +
 
 clean-docker: ## Clean up Docker images and containers
 	docker-compose down
